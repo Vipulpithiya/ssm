@@ -1,0 +1,233 @@
+[
+  {
+    "id": "chrome",
+    "label": "Google Chrome",
+    "group": "Browsers",
+    "repository": "alrra/browser-logos",
+    "commit": "58881b84c4d73adc03c06fa2c275a7abee02d935",
+    "sourcePath": "src/chrome/chrome.svg",
+    "file": "chrome.svg",
+    "source": "https://raw.githubusercontent.com/alrra/browser-logos/58881b84c4d73adc03c06fa2c275a7abee02d935/src/chrome/chrome.svg",
+    "sha256": "98045c791131de00b7c81c5e4bd1ce686891661c0e2c821d588c351a5add919d"
+  },
+  {
+    "id": "edge",
+    "label": "Microsoft Edge",
+    "group": "Browsers",
+    "repository": "alrra/browser-logos",
+    "commit": "58881b84c4d73adc03c06fa2c275a7abee02d935",
+    "sourcePath": "src/edge/edge.svg",
+    "file": "edge.svg",
+    "source": "https://raw.githubusercontent.com/alrra/browser-logos/58881b84c4d73adc03c06fa2c275a7abee02d935/src/edge/edge.svg",
+    "sha256": "3b6f52dce2b57af664b63dadb3b61efd5a896fb0f98abe5d85fe312fa6a93228"
+  },
+  {
+    "id": "firefox",
+    "label": "Firefox",
+    "group": "Browsers",
+    "repository": "alrra/browser-logos",
+    "commit": "58881b84c4d73adc03c06fa2c275a7abee02d935",
+    "sourcePath": "src/firefox/firefox.svg",
+    "file": "firefox.svg",
+    "source": "https://raw.githubusercontent.com/alrra/browser-logos/58881b84c4d73adc03c06fa2c275a7abee02d935/src/firefox/firefox.svg",
+    "sha256": "3f3742d1e78c0db6c2d3531250f70c30675ee5310de32fa89befaf738c54efd0"
+  },
+  {
+    "id": "safari",
+    "label": "Safari",
+    "group": "Browsers",
+    "repository": "alrra/browser-logos",
+    "commit": "58881b84c4d73adc03c06fa2c275a7abee02d935",
+    "sourcePath": "src/safari/safari.svg",
+    "file": "safari.svg",
+    "source": "https://raw.githubusercontent.com/alrra/browser-logos/58881b84c4d73adc03c06fa2c275a7abee02d935/src/safari/safari.svg",
+    "sha256": "80fd72ca5eb8545f1981277b31f4f92951d469d4efebd078e4086b676fe517dc"
+  },
+  {
+    "id": "safari-ios",
+    "label": "Safari on iOS",
+    "group": "Browsers",
+    "repository": "alrra/browser-logos",
+    "commit": "58881b84c4d73adc03c06fa2c275a7abee02d935",
+    "sourcePath": "src/safari-ios/safari-ios.svg",
+    "file": "safari-ios.svg",
+    "source": "https://raw.githubusercontent.com/alrra/browser-logos/58881b84c4d73adc03c06fa2c275a7abee02d935/src/safari-ios/safari-ios.svg",
+    "sha256": "ad2668fd250bbaafb7931753d87864e117818ab617e29d4891a9082416cc063c"
+  },
+  {
+    "id": "opera",
+    "label": "Opera",
+    "group": "Browsers",
+    "repository": "alrra/browser-logos",
+    "commit": "58881b84c4d73adc03c06fa2c275a7abee02d935",
+    "sourcePath": "src/opera/opera.svg",
+    "file": "opera.svg",
+    "source": "https://raw.githubusercontent.com/alrra/browser-logos/58881b84c4d73adc03c06fa2c275a7abee02d935/src/opera/opera.svg",
+    "sha256": "c44ee714df96334b0c31509841b156e920b45549b392a40e255f63e5b5fca383"
+  },
+  {
+    "id": "opera-gx",
+    "label": "Opera GX",
+    "group": "Browsers",
+    "repository": "alrra/browser-logos",
+    "commit": "58881b84c4d73adc03c06fa2c275a7abee02d935",
+    "sourcePath": "src/opera-gx/opera-gx.svg",
+    "file": "opera-gx.svg",
+    "source": "https://raw.githubusercontent.com/alrra/browser-logos/58881b84c4d73adc03c06fa2c275a7abee02d935/src/opera-gx/opera-gx.svg",
+    "sha256": "387036a49cd240f6322ccbf873c78608eb5250cfe4107b3f061e5733b6952622"
+  },
+  {
+    "id": "opera-mini",
+    "label": "Opera Mini",
+    "group": "Browsers",
+    "repository": "alrra/browser-logos",
+    "commit": "58881b84c4d73adc03c06fa2c275a7abee02d935",
+    "sourcePath": "src/opera-mini/opera-mini_128x128.png",
+    "file": "opera-mini.png",
+    "source": "https://raw.githubusercontent.com/alrra/browser-logos/58881b84c4d73adc03c06fa2c275a7abee02d935/src/opera-mini/opera-mini_128x128.png",
+    "sha256": "5646318131fb3028dd0c9dd8c019b745cbb7a010e59e4ab12e713760865bad55"
+  },
+  {
+    "id": "brave",
+    "label": "Brave",
+    "group": "Browsers",
+    "repository": "alrra/browser-logos",
+    "commit": "58881b84c4d73adc03c06fa2c275a7abee02d935",
+    "sourcePath": "src/brave/brave.svg",
+    "file": "brave.svg",
+    "source": "https://raw.githubusercontent.com/alrra/browser-logos/58881b84c4d73adc03c06fa2c275a7abee02d935/src/brave/brave.svg",
+    "sha256": "efda38982b159ade8cd672a7196c82d01d1cb5c0162467c242484dfc03e6f76b"
+  },
+  {
+    "id": "vivaldi",
+    "label": "Vivaldi",
+    "group": "Browsers",
+    "repository": "alrra/browser-logos",
+    "commit": "58881b84c4d73adc03c06fa2c275a7abee02d935",
+    "sourcePath": "src/vivaldi/vivaldi.svg",
+    "file": "vivaldi.svg",
+    "source": "https://raw.githubusercontent.com/alrra/browser-logos/58881b84c4d73adc03c06fa2c275a7abee02d935/src/vivaldi/vivaldi.svg",
+    "sha256": "57f78095305a556f30839042cc2c268c2254c567ffade4c23a88b9389f80f7f2"
+  },
+  {
+    "id": "samsung-internet",
+    "label": "Samsung Internet",
+    "group": "Browsers",
+    "repository": "alrra/browser-logos",
+    "commit": "58881b84c4d73adc03c06fa2c275a7abee02d935",
+    "sourcePath": "src/samsung-internet/samsung-internet.svg",
+    "file": "samsung-internet.svg",
+    "source": "https://raw.githubusercontent.com/alrra/browser-logos/58881b84c4d73adc03c06fa2c275a7abee02d935/src/samsung-internet/samsung-internet.svg",
+    "sha256": "1d3dd16afd0579f0378d68be7cd2086200cfd44386112abc112f7c6cc50afc73"
+  },
+  {
+    "id": "chromium",
+    "label": "Chromium",
+    "group": "Browsers",
+    "repository": "alrra/browser-logos",
+    "commit": "58881b84c4d73adc03c06fa2c275a7abee02d935",
+    "sourcePath": "src/chromium/chromium.svg",
+    "file": "chromium.svg",
+    "source": "https://raw.githubusercontent.com/alrra/browser-logos/58881b84c4d73adc03c06fa2c275a7abee02d935/src/chromium/chromium.svg",
+    "sha256": "129d6af41f1041493d3e3aeba786a05a72ea0350bdef98bd37f00318ee93acce"
+  },
+  {
+    "id": "tor",
+    "label": "Tor Browser",
+    "group": "Browsers",
+    "repository": "alrra/browser-logos",
+    "commit": "58881b84c4d73adc03c06fa2c275a7abee02d935",
+    "sourcePath": "src/tor/tor_128x128.png",
+    "file": "tor.png",
+    "source": "https://raw.githubusercontent.com/alrra/browser-logos/58881b84c4d73adc03c06fa2c275a7abee02d935/src/tor/tor_128x128.png",
+    "sha256": "00c41acc53f492a06e94313aa107161fb5ca69064aa2a5d57c55ca07d348b47b"
+  },
+  {
+    "id": "yandex",
+    "label": "Yandex",
+    "group": "Browsers",
+    "repository": "alrra/browser-logos",
+    "commit": "58881b84c4d73adc03c06fa2c275a7abee02d935",
+    "sourcePath": "src/yandex/yandex_128x128.png",
+    "file": "yandex.png",
+    "source": "https://raw.githubusercontent.com/alrra/browser-logos/58881b84c4d73adc03c06fa2c275a7abee02d935/src/yandex/yandex_128x128.png",
+    "sha256": "72a169236b68d9b42493f14c1f1f42fd4f71bd0efde6ca24c6cdeb2c57f7ed74"
+  },
+  {
+    "id": "uc",
+    "label": "UC Browser",
+    "group": "Browsers",
+    "repository": "alrra/browser-logos",
+    "commit": "58881b84c4d73adc03c06fa2c275a7abee02d935",
+    "sourcePath": "src/uc/uc.svg",
+    "file": "uc.svg",
+    "source": "https://raw.githubusercontent.com/alrra/browser-logos/58881b84c4d73adc03c06fa2c275a7abee02d935/src/uc/uc.svg",
+    "sha256": "94061c5a36c69f50196eab6f13cb4c9f2efe0188d836af34a14a7f4738a3b597"
+  },
+  {
+    "id": "windows",
+    "label": "Windows",
+    "group": "Operating systems",
+    "repository": "gilbarbara/logos",
+    "commit": "dafdf2df1334b2327497bfff40111aff0713c992",
+    "sourcePath": "logos/microsoft-windows-icon.svg",
+    "file": "windows.svg",
+    "source": "https://raw.githubusercontent.com/gilbarbara/logos/dafdf2df1334b2327497bfff40111aff0713c992/logos/microsoft-windows-icon.svg",
+    "sha256": "3657d42a52f2190ad6bf44198f31647747e28ab315bb7fd8e0b1e2f8273bc2d6"
+  },
+  {
+    "id": "android",
+    "label": "Android",
+    "group": "Operating systems",
+    "repository": "gilbarbara/logos",
+    "commit": "dafdf2df1334b2327497bfff40111aff0713c992",
+    "sourcePath": "logos/android-icon.svg",
+    "file": "android.svg",
+    "source": "https://raw.githubusercontent.com/gilbarbara/logos/dafdf2df1334b2327497bfff40111aff0713c992/logos/android-icon.svg",
+    "sha256": "7a0c7b491fa7370376aa556b07f88f0c927b24e6bded4e51850a3f600aeb633d"
+  },
+  {
+    "id": "apple",
+    "label": "Apple / macOS / iOS",
+    "group": "Operating systems",
+    "repository": "gilbarbara/logos",
+    "commit": "dafdf2df1334b2327497bfff40111aff0713c992",
+    "sourcePath": "logos/apple.svg",
+    "file": "apple.svg",
+    "source": "https://raw.githubusercontent.com/gilbarbara/logos/dafdf2df1334b2327497bfff40111aff0713c992/logos/apple.svg",
+    "sha256": "dfeba12cf996e22f174f2b991b0d8d50c722bdf79db8342c607d55cb8b6c5b1e"
+  },
+  {
+    "id": "linux",
+    "label": "Linux",
+    "group": "Operating systems",
+    "repository": "gilbarbara/logos",
+    "commit": "dafdf2df1334b2327497bfff40111aff0713c992",
+    "sourcePath": "logos/linux-tux.svg",
+    "file": "linux.svg",
+    "source": "https://raw.githubusercontent.com/gilbarbara/logos/dafdf2df1334b2327497bfff40111aff0713c992/logos/linux-tux.svg",
+    "sha256": "c127aa21a1fdbeae59ff373db722e0b0295a4786f75f60dcd1fbd10f89b75a91"
+  },
+  {
+    "id": "ubuntu",
+    "label": "Ubuntu",
+    "group": "Operating systems",
+    "repository": "gilbarbara/logos",
+    "commit": "dafdf2df1334b2327497bfff40111aff0713c992",
+    "sourcePath": "logos/ubuntu.svg",
+    "file": "ubuntu.svg",
+    "source": "https://raw.githubusercontent.com/gilbarbara/logos/dafdf2df1334b2327497bfff40111aff0713c992/logos/ubuntu.svg",
+    "sha256": "0249d7c690b17672dcf1a87a4b5e269b6855f2a653ea4f672566d0679236e160"
+  },
+  {
+    "id": "duckduckgo",
+    "label": "DuckDuckGo",
+    "group": "Browsers",
+    "repository": "gilbarbara/logos",
+    "commit": "dafdf2df1334b2327497bfff40111aff0713c992",
+    "sourcePath": "logos/duckduckgo.svg",
+    "file": "duckduckgo.svg",
+    "source": "https://raw.githubusercontent.com/gilbarbara/logos/dafdf2df1334b2327497bfff40111aff0713c992/logos/duckduckgo.svg",
+    "sha256": "4109baacff1e03520b8438c05d454c68e9ab44c2b06e5954570a6ee1779cf954"
+  }
+]

@@ -1,0 +1,3 @@
+.list .item:has(> [data-platform-list-last="true"]) {
+    border-block-end: 0;
+}

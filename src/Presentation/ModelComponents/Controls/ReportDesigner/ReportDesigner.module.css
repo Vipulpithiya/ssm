@@ -1,0 +1,261 @@
+.surface {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    background: var(--report-surface-bg);
+    border: 1px solid var(--report-surface-border);
+    border-radius: var(--report-surface-radius);
+}
+
+.surface[data-fullscreen="true"] {
+    position: fixed;
+    z-index: var(--report-surface-layer);
+    inset: 0;
+    border: 0;
+    border-radius: 0;
+}
+
+:global(html):has(.surface[data-fullscreen="true"]) {
+    overflow: hidden;
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    padding: 8px 12px;
+    background: var(--report-toolbar-bg);
+    border-bottom: 1px solid var(--report-surface-border);
+}
+
+.status {
+    min-height: 32px;
+    padding: 4px 12px;
+    border-top: 1px solid var(--report-surface-border);
+    font-size: 12px;
+}
+
+.canvasArea {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+}
+
+.editorLayout {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+}
+
+.stationeryPanel {
+    flex: 0 0 250px;
+    min-width: 0;
+    max-height: clamp(460px, 72dvh, 1000px);
+    overflow: auto;
+    padding: 12px;
+    border-inline-end: 1px solid var(--report-surface-border);
+    background: var(--report-toolbar-bg);
+}
+
+.surface[data-fullscreen="true"] .stationeryPanel {
+    max-height: none;
+}
+
+.stationeryGuide {
+    --report-edge-color: var(--report-guide-color);
+    --report-edge-width: 5px;
+    position: absolute;
+    z-index: 4;
+    inset-inline: 0;
+    inline-size: 100%;
+    block-size: 28px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    transform: translateY(-50%);
+    padding: 0 6px;
+    border: 0;
+    background: linear-gradient(var(--report-edge-color), var(--report-edge-color)) center / 100% var(--report-edge-width) no-repeat;
+    cursor: ns-resize;
+    touch-action: none;
+}
+
+.stationeryGuide[data-margin="true"] {
+    --report-edge-color: var(--report-margin-color);
+    --report-edge-width: 4px;
+    z-index: 5;
+}
+
+.stationeryGuide[data-across="true"] {
+    inset-inline: auto;
+    inset-block: 0;
+    inline-size: 28px;
+    block-size: 100%;
+    display: grid;
+    place-items: center;
+    transform: translateX(-50%);
+    padding: 0;
+    background-size: var(--report-edge-width) 100%;
+    cursor: ew-resize;
+}
+
+.guideLabel {
+    display: inline-block;
+    padding: 3px 8px;
+    border: 1px solid var(--report-edge-color);
+    border-radius: 4px;
+    background: var(--report-surface-bg);
+    color: var(--report-edge-color);
+    font: 600 13px/1.4 var(--report-designer-font);
+    white-space: nowrap;
+}
+
+.stationeryGuide[data-across="true"] .guideLabel {
+    writing-mode: vertical-rl;
+    padding: 8px 3px;
+}
+
+.stationeryGuide:has(> .guideInput:focus-visible) {
+    outline: 2px solid var(--report-edge-color);
+}
+
+.stationeryGuide:has(> .guideInput:disabled) {
+    cursor: default;
+}
+
+.guideInput {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+    touch-action: none;
+}
+
+.marginShading {
+    position: absolute;
+    z-index: 3;
+    inset: 0;
+    pointer-events: none;
+    color: var(--report-margin-color);
+    opacity: .16;
+    background:
+        linear-gradient(currentColor, currentColor) top / 100% var(--report-margin-top) no-repeat,
+        linear-gradient(currentColor, currentColor) bottom / 100% var(--report-margin-bottom) no-repeat,
+        linear-gradient(currentColor, currentColor) left / var(--report-margin-left) 100% no-repeat,
+        linear-gradient(currentColor, currentColor) right / var(--report-margin-right) 100% no-repeat;
+}
+
+@media (max-width: 880px) {
+    .editorLayout {
+        flex-direction: column;
+    }
+
+    .stationeryPanel,
+    .surface[data-fullscreen="true"] .stationeryPanel {
+        flex: 0 0 auto;
+        max-height: min(34dvh, 280px);
+        border-inline-end: 0;
+        border-bottom: 1px solid var(--report-surface-border);
+    }
+}
+
+.workspace {
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.designer {
+    width: 100%;
+    height: clamp(460px, 72dvh, 1000px);
+}
+
+.surface[data-fullscreen="true"] .workspace,
+.surface[data-fullscreen="true"] .designer {
+    height: 100%;
+}
+
+.loading {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+}
+
+.marginFields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 12px;
+}
+
+.marginFields :global(.ant-input-number) {
+    inline-size: 100%;
+}
+
+/* pdfme scales this sheet and its guides together during zoom. */
+.workspace[data-grid="true"] :has(> :global(.ruler-container))::before,
+.workspace[data-stationery="false"] :has(> :global(.ruler-container))::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+    pointer-events: none;
+}
+
+.workspace[data-grid="true"] :has(> :global(.ruler-container))::before {
+    background-image: radial-gradient(circle, #829ab5 1px, transparent 1.35px);
+    background-size: var(--report-grid-pitch) var(--report-grid-pitch);
+    background-position: calc(var(--report-grid-pitch) / -2) calc(var(--report-grid-pitch) / -2);
+}
+
+.workspace[data-stationery="false"] :has(> :global(.ruler-container))::after {
+    background: var(--report-band-guides);
+}
+
+.workspace :global(.pdfme-designer-right-sidebar),
+.workspace :global(.pdfme-designer-right-sidebar) > div {
+    max-inline-size: 100%;
+}
+
+.workspace :global(.pdfme-designer-right-sidebar) > div {
+    font-family: var(--report-designer-font) !important;
+}
+
+.workspace :global(.pdfme-designer-detail-view) {
+    container: report-inspector / inline-size;
+}
+
+/* Give the built-in geometry inputs the same width as the text properties. */
+.workspace :global(.pdfme-designer-detail-view) :is(:global(.ant-col-6), :global(.ant-col-8)):has(> :global(.fr-field) :global(.ant-input-number)) {
+    flex: 0 0 50%;
+    max-width: 50%;
+}
+
+@container report-inspector (max-width: 250px) {
+    .workspace :global(.pdfme-designer-detail-view) :global(.ant-row) > :global(.ant-col):has(> :global(.fr-field)) {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+
+    .workspace :global(.pdfme-designer-detail-view) :global(.ant-space-compact):has(> :global(.pdfme-designer-align-left)) {
+        display: flex;
+        flex-wrap: wrap;
+        row-gap: 4px;
+    }
+}
+
+.workspace :has(> :global(.pdfme-ui-control-bar)) {
+    justify-content: flex-end !important;
+}
+
+.workspace :global(.pdfme-ui-control-bar) > :global(.pdfme-ui-context-menu) {
+    display: none;
+}

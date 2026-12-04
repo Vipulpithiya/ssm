@@ -1,0 +1,235 @@
+.shell {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(360px, 3fr);
+    min-height: var(--platform-viewport-height, 100dvh);
+    position: relative;
+}
+
+.brand {
+    left: 24px;
+    max-width: calc(100% - 112px);
+    position: absolute;
+    top: 24px;
+    z-index: 3;
+}
+
+.logo {
+    display: block;
+    height: auto;
+    max-height: 96px;
+    max-width: 100%;
+    object-fit: contain;
+    object-position: left;
+    width: 240px;
+}
+
+.actions {
+    align-items: center;
+    display: flex;
+    gap: 8px;
+    position: absolute;
+    right: 24px;
+    top: 24px;
+    z-index: 3;
+}
+
+.introduction {
+    align-items: center;
+    display: flex;
+    justify-content: center;
+    min-width: 0;
+    padding: 96px 48px 48px;
+    position: relative;
+    z-index: 2;
+}
+
+.hero {
+    align-items: center;
+    display: grid;
+    gap: 32px;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+}
+
+.introductionContent {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    max-width: 860px;
+    width: 100%;
+}
+
+.heroContent {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.heroTitle {
+    font-size: clamp(2.5rem, 3.5vw, 3.5rem);
+    letter-spacing: -0.035em;
+    line-height: 1.08;
+    margin: 0;
+}
+
+.formContent {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    max-width: 400px;
+    width: 100%;
+}
+
+.formHeading {
+    align-items: center;
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+}
+
+.panel {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 88px 24px 24px;
+    position: relative;
+    z-index: 2;
+}
+
+.main {
+    align-items: center;
+    display: flex;
+    flex: 1;
+    justify-content: center;
+    padding-block: 24px;
+}
+
+.footer {
+    padding-top: 24px;
+    text-align: center;
+}
+
+.background {
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    position: absolute;
+    z-index: 1;
+}
+
+.circle {
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    bottom: 24px;
+    box-sizing: border-box;
+    height: 96px;
+    opacity: 0.5;
+    position: absolute;
+    width: 96px;
+}
+
+.fromLeft {
+    animation: crossFromLeft 36s ease-in-out infinite alternate;
+    left: 24px;
+}
+
+.fromRight {
+    animation: crossFromRight 40s -12s ease-in-out infinite alternate;
+    right: 24px;
+}
+
+.marker {
+    background: currentColor;
+    border-radius: 50%;
+    height: 6px;
+    left: calc(50% - 3px);
+    position: absolute;
+    top: -3px;
+    width: 6px;
+}
+
+.illustration {
+    display: block;
+    height: auto;
+    width: 100%;
+}
+
+.globe,
+.orbit {
+    animation: revolution 48s linear infinite;
+    transform-box: view-box;
+    transform-origin: 240px 208px;
+}
+
+.orbit {
+    animation-duration: 24s;
+}
+
+.background[data-motion="false"] .circle,
+.illustration[data-motion="false"] .globe,
+.illustration[data-motion="false"] .orbit {
+    animation: none;
+}
+
+@keyframes revolution {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes crossFromLeft {
+    from {
+        transform: translate(0, 0) rotate(0deg);
+    }
+
+    to {
+        transform: translate(calc(100vw - 144px), calc(144px - 100dvh)) rotate(360deg);
+    }
+}
+
+@keyframes crossFromRight {
+    from {
+        transform: translate(0, 0) rotate(0deg);
+    }
+
+    to {
+        transform: translate(calc(144px - 100vw), calc(144px - 100dvh)) rotate(-360deg);
+    }
+}
+
+@media (max-width: 991px) {
+    .shell {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .introduction,
+    .background {
+        display: none;
+    }
+
+    .brand {
+        left: 24px;
+        max-width: calc(100% - 96px);
+        top: 24px;
+    }
+
+    .logo {
+        max-height: 64px;
+        width: 150px;
+    }
+
+    .panel {
+        padding-top: 112px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .circle,
+    .globe,
+    .orbit {
+        animation: none;
+    }
+}

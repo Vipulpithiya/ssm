@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+repo=$(git rev-parse --show-toplevel)
+if command -v pwsh >/dev/null 2>&1; then
+  pwsh -NoProfile -File "$repo/tools/Invoke-LocalPrePush.ps1" -RequireClean
+elif [[ -x '/c/Program Files/PowerShell/7/pwsh.exe' ]]; then
+  '/c/Program Files/PowerShell/7/pwsh.exe' -NoProfile -File "$repo/tools/Invoke-LocalPrePush.ps1" -RequireClean
+else
+  echo 'Pre-push check requires PowerShell 7 (pwsh).' >&2
+  exit 1
+fi

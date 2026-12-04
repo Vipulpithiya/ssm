@@ -1,0 +1,11 @@
+{
+    "ignorePatterns": [
+        "src/Presentation/ModelComponents/Controls/**",
+        "src/Presentation/ModelComponents/EntryPoints/**",
+        "src/Presentation/ModelComponents/Provider/**",
+        "src/Presentation/ModelComponents/Shared/**",
+        "src/Presentation/ModelComponents/Theme/**",
+        "src/Presentation/ModelComponents/Headless.ts",
+        "src/Presentation/ModelComponents/Index.ts"
+    ]
+}

@@ -1,0 +1,23 @@
+.info-tooltip__icon {
+    display: inline-grid;
+    min-width: 24px;
+    min-height: 24px;
+    margin-block: -4px;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--app-control-primary);
+    cursor: help;
+    font-size: 0.875rem;
+}
+
+.info-tooltip__icon:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
+}
+
+.info-tooltip__icon--error {
+    color: var(--app-error-text, var(--app-control-error));
+}

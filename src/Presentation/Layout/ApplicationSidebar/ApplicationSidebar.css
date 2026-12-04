@@ -1,0 +1,111 @@
+.application-sidebar {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    flex-direction: column;
+    color: var(--app-text);
+    background: var(--app-surface);
+}
+
+.application-sidebar__brand {
+    display: flex;
+    min-width: 0;
+    height: var(--app-shell-header-height);
+    flex: 0 0 var(--app-shell-header-height);
+    align-items: center;
+    gap: 10px;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--app-border-color);
+}
+
+.application-sidebar__brand-mark {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 auto;
+    place-items: center;
+    border-radius: var(--app-radius-medium);
+    color: var(--app-primary-text);
+    background: color-mix(in srgb, var(--app-primary) 12%, var(--app-surface));
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.application-sidebar__brand-logo {
+    display: block;
+    width: auto;
+    height: 38px;
+    max-width: 46%;
+    min-width: 0;
+    flex: 0 1 auto;
+    padding: 3px 6px;
+    border: 1px solid var(--app-border-color);
+    border-radius: var(--app-radius-medium);
+    background: var(--app-surface);
+    object-fit: contain;
+}
+
+.application-sidebar__brand-copy {
+    display: grid;
+    flex: 1 1 auto;
+    gap: 1px;
+    min-width: 0;
+}
+
+.application-sidebar__brand-copy strong,
+.application-sidebar__brand-copy small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.application-sidebar__brand-copy strong {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.15;
+}
+
+.application-sidebar__brand-copy small {
+    color: var(--app-text-muted);
+    font-size: 11px;
+}
+
+.application-sidebar__navigation {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 4px 8px 12px;
+    scrollbar-width: thin;
+}
+
+.application-sidebar__search {
+    margin: 4px 4px 8px;
+}
+
+.application-sidebar__empty {
+    margin: 18px 4px;
+    color: var(--app-text-muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+.application-sidebar--compact .application-sidebar__brand {
+    justify-content: center;
+    padding-inline: 8px;
+}
+
+.application-sidebar--compact .application-sidebar__brand-logo {
+    width: 100%;
+    max-width: 100%;
+    height: 34px;
+    padding: 2px;
+}
+
+.application-sidebar--compact .application-sidebar__brand-copy {
+    display: none;
+}
+
+.application-sidebar--compact .application-sidebar__navigation {
+    padding-inline: 3px;
+}

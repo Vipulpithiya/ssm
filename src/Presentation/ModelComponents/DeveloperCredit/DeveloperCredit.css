@@ -1,0 +1,30 @@
+.developer-credit {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    color: var(--app-text-muted);
+    font-size: 0.6875rem;
+    line-height: 1.35;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.developer-credit img {
+    display: inline-block;
+    flex-shrink: 0;
+    max-width: 40px;
+    max-height: 24px;
+    object-fit: contain;
+}
+
+.developer-credit--compact {
+    font-size: 0.625rem;
+}
+
+@media (max-width: 640px) {
+    .developer-credit {
+        white-space: normal;
+        text-align: center;
+    }
+}

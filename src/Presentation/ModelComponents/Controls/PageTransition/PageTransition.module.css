@@ -1,0 +1,55 @@
+:export {
+    fade: citl-page-fade;
+}
+
+.entrance > * {
+    animation: citl-page-fade-in 160ms ease-out;
+}
+
+:global(:root:active-view-transition-type(platform-navigation))::view-transition-old(root) {
+    animation: none;
+    display: none;
+}
+
+:global(:root:active-view-transition-type(platform-navigation))::view-transition-group(root) {
+    animation: none;
+}
+
+:global(:root:active-view-transition-type(platform-navigation))::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+:global(::view-transition-old(.citl-page-fade)) {
+    animation: citl-page-fade-out 160ms ease-out both;
+    mix-blend-mode: normal;
+}
+
+:global(::view-transition-group(.citl-page-fade)) {
+    animation-duration: 160ms;
+    animation-timing-function: ease-out;
+}
+
+:global(::view-transition-new(.citl-page-fade)) {
+    animation: citl-page-fade-in 160ms ease-out both;
+    mix-blend-mode: normal;
+}
+
+@keyframes citl-page-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes citl-page-fade-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .entrance > *,
+    :global(::view-transition-group(.citl-page-fade)),
+    :global(::view-transition-old(.citl-page-fade)),
+    :global(::view-transition-new(.citl-page-fade)) {
+        animation: none;
+    }
+}

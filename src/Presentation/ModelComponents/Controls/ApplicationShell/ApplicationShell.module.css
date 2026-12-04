@@ -1,0 +1,76 @@
+.waiting > aside,
+.waiting > .column > header,
+.waiting > .column > footer {
+    visibility: hidden;
+}
+
+.entrance > aside {
+    --entrance-x: -56px;
+    --entrance-y: 0px;
+    --overshoot-x: 22px;
+    --overshoot-y: 0px;
+    animation: settle 680ms cubic-bezier(.2, .7, .35, 1);
+}
+
+.entrance > .column > header {
+    --entrance-x: 0px;
+    --entrance-y: -40px;
+    --overshoot-x: 0px;
+    --overshoot-y: 16px;
+    animation: settle 680ms cubic-bezier(.2, .7, .35, 1);
+}
+
+.entrance > .column > footer {
+    --entrance-x: 0px;
+    --entrance-y: 36px;
+    --overshoot-x: 0px;
+    --overshoot-y: -14px;
+    animation: settle 680ms cubic-bezier(.2, .7, .35, 1);
+}
+
+.entrance > .column > main {
+    animation: content-enter 160ms ease-out;
+}
+
+@keyframes settle {
+    from {
+        opacity: 0;
+        transform: translate(var(--entrance-x), var(--entrance-y));
+    }
+
+    38% {
+        opacity: 1;
+        transform: translate(var(--overshoot-x), var(--overshoot-y));
+    }
+
+    60% {
+        transform: translate(calc(var(--overshoot-x) * -.4), calc(var(--overshoot-y) * -.4));
+    }
+
+    78% {
+        transform: translate(calc(var(--overshoot-x) * .15), calc(var(--overshoot-y) * .15));
+    }
+
+    91% {
+        transform: translate(calc(var(--overshoot-x) * -.05), calc(var(--overshoot-y) * -.05));
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes content-enter {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .entrance > aside,
+    .entrance > .column > header,
+    .entrance > .column > footer,
+    .entrance > .column > main {
+        animation: none;
+    }
+}

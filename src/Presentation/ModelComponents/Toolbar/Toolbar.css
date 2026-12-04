@@ -1,0 +1,54 @@
+.common-toolbar {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: 4px 6px;
+    border-radius: var(--app-radius-medium);
+    background: var(--app-surface);
+    box-shadow: var(--app-card-shadow);
+}
+
+.common-toolbar__heading {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-inline: 6px 12px;
+}
+
+.common-toolbar__actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    margin-inline-start: auto;
+    overflow-x: auto;
+}
+
+.common-toolbar .common-toolbar__action {
+    flex: 0 0 auto;
+    min-width: 76px;
+    font-weight: 600;
+    text-transform: none;
+}
+
+@media (max-width: 640px) {
+    .common-toolbar__heading { display: none; }
+    .common-toolbar__actions {
+        width: 100%;
+        justify-content: space-around;
+    }
+    .common-toolbar .common-toolbar__action--icon:has(svg) {
+        min-width: 44px;
+        gap: 0;
+        padding-inline: 10px;
+    }
+    .common-toolbar__action--icon:has(svg) .common-toolbar__label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}

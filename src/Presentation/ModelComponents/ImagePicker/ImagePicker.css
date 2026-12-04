@@ -1,0 +1,58 @@
+.image-picker {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.image-picker__preview {
+    display: block;
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid var(--app-control-border, var(--app-border-color));
+    background: var(--app-surface-subtle);
+}
+
+.image-picker--error .image-picker__preview {
+    border-color: var(--app-control-error);
+}
+
+.image-picker__preview--empty {
+    display: grid;
+    place-items: center;
+    color: var(--app-control-primary);
+    font-size: 38px;
+    font-weight: 600;
+}
+
+.image-picker__input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    opacity: 0;
+    clip-path: inset(50%);
+}
+
+.image-picker__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+}
+
+.image-picker__hint,
+.image-picker__error {
+    font-size: 0.75rem;
+    text-align: center;
+}
+
+.image-picker__hint {
+    color: var(--app-text-muted);
+}
+
+.image-picker__error {
+    color: var(--app-error-text, var(--app-control-error));
+}

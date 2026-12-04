@@ -1,0 +1,63 @@
+{
+  "name": "utclsdm-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#platform/controls/*": "./src/Presentation/ModelComponents/Controls/*",
+    "#platform/shared/*": "./src/Presentation/ModelComponents/Shared/*",
+    "#platform/theme/*": "./src/Presentation/ModelComponents/Theme/*"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "oxlint --react-plugin",
+    "typecheck": "tsc -b --pretty false",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "performance": "node tools/check-performance.mjs",
+    "security:audit": "npm audit --audit-level=moderate",
+    "check": "npm run lint && npm run typecheck && npm run test && vite build && npm run performance",
+    "preflight:local": "pwsh -NoProfile -File tools/Invoke-LocalPrePush.ps1",
+    "hooks:install": "git config --local core.hooksPath tools/git-hooks",
+    "verify": "npm run doctor && npm run check && npm run security:audit && npm run test:e2e",
+    "preview": "vite preview",
+    "doctor": "react-doctor --no-telemetry",
+    "doctor:json": "react-doctor --json --no-telemetry",
+    "doctor:score": "react-doctor --score"
+  },
+  "dependencies": {
+    "@ant-design/icons": "6.3.4",
+    "@dnd-kit/dom": "0.5.3",
+    "@dnd-kit/react": "0.5.3",
+    "@fontsource-variable/outfit": "5.3.0",
+    "@tanstack/react-query": "5.108.4",
+    "@tanstack/react-table": "9.3.1",
+    "@tanstack/react-virtual": "3.14.28",
+    "antd": "6.7.2",
+    "axios": "1.21.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-router-dom": "7.18.7"
+  },
+  "devDependencies": {
+    "@ant-design/cssinjs": "2.1.2",
+    "@playwright/test": "^1.65.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "jsdom": "^31.0.1",
+    "oxlint": "1.96.0",
+    "react-doctor": "^0.9.23",
+    "typescript": "7.0.2",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  },
+  "overrides": {
+    "minimatch": "11.0.10"
+  }
+}

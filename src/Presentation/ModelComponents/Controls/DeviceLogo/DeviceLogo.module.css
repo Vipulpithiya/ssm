@@ -1,0 +1,42 @@
+.deviceLogo
+{
+    position: relative;
+    display: inline-block;
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    margin-inline-end: 4px;
+}
+
+.browserLogo
+{
+    display: block;
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+}
+
+.platformBadge
+{
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 24px;
+    height: 24px;
+    padding: 2px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 5px #18283d30;
+}
+
+.platformBadge img
+{
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}

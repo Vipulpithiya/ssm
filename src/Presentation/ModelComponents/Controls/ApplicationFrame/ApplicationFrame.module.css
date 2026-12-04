@@ -1,0 +1,55 @@
+.frame {
+    --platform-viewport-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+}
+
+.nonProduction {
+    --platform-viewport-height: calc(100dvh - 28px);
+}
+
+.banner {
+    background: #facc15;
+    color: #1b1d22;
+    display: grid;
+    flex: 0 0 28px;
+    font-size: 11px;
+    font-weight: 700;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    height: 28px;
+    letter-spacing: 0.08em;
+    line-height: 28px;
+    position: sticky;
+    text-align: center;
+    text-transform: uppercase;
+    top: 0;
+    z-index: 10;
+}
+
+.banner::before,
+.banner::after {
+    background: repeating-linear-gradient(135deg, #facc15 0 9px, #1b1d22 9px 18px);
+    content: "";
+}
+
+.banner > span {
+    padding-inline: 18px;
+}
+
+.navigationBanner {
+    inset-inline: 0;
+    position: absolute;
+}
+
+.page {
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+}
+
+@media (forced-colors: active) {
+    .banner {
+        border-bottom: 1px solid CanvasText;
+    }
+}

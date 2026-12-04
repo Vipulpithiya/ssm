@@ -1,0 +1,86 @@
+.screen-page {
+    display: grid;
+    width: 100%;
+    min-width: 0;
+}
+
+/* Only configured DataGrid pages fill the workspace; other forms keep page scrolling. */
+.screen-page--data-grid {
+    max-height: 100%;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+}
+
+.screen-page--data-grid > .screen-page__body {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.application-shell__main:has(.screen-page--card) :is(.application-header__title, .application-header__user-name) {
+    display: none;
+}
+
+.screen-page--card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    border-radius: var(--app-radius-medium);
+    background: var(--app-surface);
+    box-shadow: var(--app-card-shadow);
+}
+
+.screen-page--card > .common-toolbar {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--app-border-color);
+    border-radius: var(--app-radius-medium) var(--app-radius-medium) 0 0;
+    box-shadow: none;
+}
+
+@media (max-width: 640px) {
+    .screen-page--card > .common-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    .screen-page--card .common-toolbar__heading {
+        display: block;
+    }
+
+    .screen-page--card .common-toolbar__actions {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+    }
+
+    .screen-page--card .common-toolbar__action--icon:has(svg) {
+        gap: 6px;
+    }
+
+    .screen-page--card .common-toolbar__action--icon:has(svg) .common-toolbar__label {
+        position: static;
+        width: auto;
+        height: auto;
+        clip-path: none;
+    }
+}
+
+.screen-page__description {
+    margin: 0 0 14px;
+    color: var(--app-text-muted);
+    font-size: 12px;
+}
+
+.screen-page__empty,
+.screen-page__mode {
+    display: grid;
+    gap: 6px;
+    color: var(--app-text-muted);
+}
+
+.screen-page__empty strong,
+.screen-page__mode strong {
+    color: var(--app-text);
+}

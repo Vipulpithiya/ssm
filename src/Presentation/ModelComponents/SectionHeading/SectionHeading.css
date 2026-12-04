@@ -1,0 +1,15 @@
+.section-heading {
+    display: flex;
+    min-height: 26px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 4px;
+    margin-bottom: 12px;
+}
+
+.section-heading__title {
+    margin: 0;
+    color: var(--app-text);
+    font-size: 0.875rem;
+    font-weight: 700;
+}

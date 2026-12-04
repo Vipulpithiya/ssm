@@ -1,0 +1,581 @@
+/* Home dashboard in the AdminLTE style: navy welcome card, info-boxes, full-colour
+   security boxes and outline cards for Favourite / Recent menus. */
+.home-dashboard {
+    --hd-radius: 10px;
+
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    gap: 16px;
+    margin: 0 auto;
+    padding-bottom: 8px;
+}
+
+/* ==========================================================================
+   1. WELCOME CARD
+   ========================================================================== */
+.home-dashboard__hero {
+    position: relative;
+    display: flex;
+    overflow: hidden;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 22px 28px;
+    border-radius: var(--hd-radius);
+    color: #fff;
+    background:
+        radial-gradient(circle at 92% 10%, rgb(255 255 255 / 14%) 0, transparent 38%),
+        radial-gradient(circle at 70% 120%, rgb(96 165 250 / 35%) 0, transparent 45%),
+        linear-gradient(120deg, var(--erp-brand-1) 0%, var(--erp-brand-2) 60%, #0a5fb4 100%);
+    box-shadow: 0 10px 26px rgb(4 72 139 / 22%);
+}
+
+/* Subtle grid texture, as on the login brand panel. */
+.home-dashboard__hero::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+    background-image:
+        linear-gradient(rgb(255 255 255 / 5%) 1px, transparent 1px),
+        linear-gradient(90deg, rgb(255 255 255 / 5%) 1px, transparent 1px);
+    background-size: 32px 32px;
+    mask-image: linear-gradient(90deg, transparent 30%, rgb(0 0 0 / 85%));
+    pointer-events: none;
+}
+
+:root[data-theme="dark"] .home-dashboard__hero {
+    background:
+        radial-gradient(circle at 92% 10%, rgb(255 255 255 / 8%) 0, transparent 38%),
+        linear-gradient(120deg, #0b1d38 0%, #10305d 60%, #154a86 100%);
+    box-shadow: var(--app-card-shadow);
+}
+
+.home-dashboard__hero-user {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 18px;
+}
+
+.home-dashboard__avatar-wrap {
+    position: relative;
+    width: 76px;
+    height: 76px;
+    flex: 0 0 76px;
+}
+
+.home-dashboard__avatar-img,
+.home-dashboard__avatar-placeholder {
+    width: 100%;
+    height: 100%;
+    border: 3px solid rgb(255 255 255 / 85%);
+    border-radius: 50%;
+    box-shadow: 0 6px 16px rgb(0 0 0 / 25%);
+}
+
+.home-dashboard__avatar-img {
+    display: block;
+    object-fit: cover;
+}
+
+.home-dashboard__avatar-placeholder {
+    display: grid;
+    place-items: center;
+    color: #fff;
+    background: rgb(255 255 255 / 16%);
+}
+
+.home-dashboard__avatar-placeholder svg {
+    width: 34px;
+    height: 34px;
+}
+
+.home-dashboard__avatar-status {
+    position: absolute;
+    right: 3px;
+    bottom: 3px;
+    width: 16px;
+    height: 16px;
+    border: 3px solid var(--erp-brand-2);
+    border-radius: 50%;
+    background: #22c55e;
+}
+
+.home-dashboard__hero-copy {
+    min-width: 0;
+}
+
+.home-dashboard__hero-title {
+    margin: 0;
+    color: rgb(255 255 255 / 82%);
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.3;
+}
+
+.home-dashboard__hero-title strong {
+    display: inline-block;
+    margin-top: 2px;
+    color: #fff;
+    font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.home-dashboard__hero-subtitle {
+    margin: 6px 0 0;
+    color: rgb(255 255 255 / 75%);
+    font-size: 13.5px;
+}
+
+.home-dashboard__hero-quote {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    max-width: 440px;
+    gap: 10px;
+    padding: 14px 18px;
+    border: 1px solid rgb(255 255 255 / 18%);
+    border-radius: var(--hd-radius);
+    background: rgb(255 255 255 / 10%);
+    backdrop-filter: blur(4px);
+}
+
+.home-dashboard__hero-quote-mark {
+    color: #fbbf24;
+    font-size: 40px;
+    font-weight: 700;
+    line-height: 0.9;
+}
+
+.home-dashboard__hero-quote blockquote {
+    margin: 0;
+    color: rgb(255 255 255 / 92%);
+    font-size: 13.5px;
+    font-style: italic;
+    line-height: 1.55;
+}
+
+/* ==========================================================================
+   2. INFO BOXES
+   ========================================================================== */
+.home-dashboard__stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.home-dashboard__stat-card {
+    --tone: #0d6efd;
+
+    display: flex;
+    min-width: 0;
+    min-height: 82px;
+    align-items: center;
+    gap: 14px;
+    padding: 12px;
+    border-radius: var(--hd-radius);
+    background: var(--app-surface);
+    box-shadow: var(--app-card-shadow);
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.home-dashboard__stat-card:hover {
+    box-shadow: var(--app-card-shadow-hover);
+    transform: translateY(-2px);
+}
+
+.home-dashboard__stat-card--primary { --tone: #0d6efd; }
+.home-dashboard__stat-card--success { --tone: #198754; }
+.home-dashboard__stat-card--warning { --tone: #f59e0b; }
+.home-dashboard__stat-card--danger { --tone: #dc3545; }
+
+.home-dashboard__stat-icon {
+    display: grid;
+    width: 58px;
+    height: 58px;
+    flex: 0 0 58px;
+    place-items: center;
+    border-radius: 8px;
+    color: #fff;
+    background: var(--tone);
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--tone) 32%, transparent);
+}
+
+.home-dashboard__stat-icon svg {
+    width: 26px;
+    height: 26px;
+}
+
+.home-dashboard__stat-body {
+    display: grid;
+    min-width: 0;
+    gap: 3px;
+}
+
+.home-dashboard__stat-label {
+    color: var(--app-text-muted);
+    font-size: 12.5px;
+    font-weight: 500;
+}
+
+.home-dashboard__stat-value {
+    overflow: hidden;
+    color: var(--app-text);
+    font-size: 15px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ==========================================================================
+   3. SECURITY (full-colour info boxes)
+   ========================================================================== */
+.home-dashboard__security-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.home-dashboard__security-card {
+    position: relative;
+    display: flex;
+    overflow: hidden;
+    min-width: 0;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 18px;
+    border-radius: var(--hd-radius);
+    color: #fff;
+    box-shadow: var(--app-card-shadow);
+}
+
+.home-dashboard__security-card--info {
+    background: linear-gradient(120deg, #0891b2, #17a2b8 60%, #22c1dc);
+}
+
+.home-dashboard__security-card--navy {
+    background: linear-gradient(120deg, #4338ca, #6366f1 60%, #818cf8);
+}
+
+/* Large faded icon in the corner, like an AdminLTE small-box. */
+.home-dashboard__security-card::after {
+    position: absolute;
+    right: -18px;
+    bottom: -26px;
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    content: "";
+    background: rgb(255 255 255 / 10%);
+}
+
+.home-dashboard__security-icon {
+    display: grid;
+    width: 52px;
+    height: 52px;
+    flex: 0 0 52px;
+    place-items: center;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 20%);
+}
+
+.home-dashboard__security-icon svg {
+    width: 24px;
+    height: 24px;
+}
+
+.home-dashboard__security-body {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    min-width: 0;
+    gap: 2px;
+}
+
+.home-dashboard__security-label {
+    color: rgb(255 255 255 / 85%);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.home-dashboard__security-title {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.home-dashboard__security-desc {
+    overflow: hidden;
+    margin: 0;
+    color: rgb(255 255 255 / 85%);
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ==========================================================================
+   4. MENU CARDS
+   ========================================================================== */
+.home-dashboard__menus-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 16px;
+}
+
+.home-dashboard__menu-panel {
+    --tone: #0d6efd;
+
+    min-width: 0;
+    overflow: hidden;
+    border-top: 3px solid var(--tone);
+    border-radius: var(--hd-radius);
+    background: var(--app-surface);
+    box-shadow: var(--app-card-shadow);
+}
+
+.home-dashboard__menu-panel--warning { --tone: #f59e0b; }
+.home-dashboard__menu-panel--primary { --tone: #0d6efd; }
+
+.home-dashboard__panel-header {
+    display: flex;
+    min-height: 52px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 12px 8px 18px;
+    border-bottom: 1px solid var(--app-border-color);
+}
+
+.home-dashboard__panel-title-wrap {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 10px;
+}
+
+.home-dashboard__panel-icon {
+    display: grid;
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+    place-items: center;
+    border-radius: 8px;
+    color: var(--tone);
+    background: color-mix(in srgb, var(--tone) 13%, transparent);
+}
+
+.home-dashboard__panel-icon svg {
+    width: 17px;
+    height: 17px;
+}
+
+.home-dashboard__panel-title {
+    margin: 0;
+    color: var(--app-text);
+    font-size: 15.5px;
+    font-weight: 600;
+}
+
+.home-dashboard__panel-badge {
+    min-width: 22px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    color: #fff;
+    background: var(--tone);
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+}
+
+.home-dashboard .home-dashboard__view-all-btn {
+    color: var(--erp-primary);
+    font-size: 12.5px;
+    font-weight: 600;
+    text-transform: none;
+}
+
+:root[data-theme="dark"] .home-dashboard .home-dashboard__view-all-btn {
+    color: var(--erp-accent);
+}
+
+.home-dashboard__menu-list {
+    display: grid;
+    padding: 6px;
+}
+
+.home-dashboard__loading-text,
+.home-dashboard__empty-text {
+    margin: 0;
+    padding: 28px 12px;
+    color: var(--app-text-muted);
+    font-size: 13px;
+    text-align: center;
+}
+
+/* AdminLTE products-list rows */
+.home-dashboard .home-dashboard__menu-item {
+    display: flex;
+    width: 100%;
+    min-height: 58px;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 8px;
+    color: var(--app-text);
+    background: transparent;
+    text-align: left;
+    text-transform: none;
+}
+
+.home-dashboard .home-dashboard__menu-item + .home-dashboard__menu-item {
+    position: relative;
+}
+
+.home-dashboard .home-dashboard__menu-item + .home-dashboard__menu-item::before {
+    position: absolute;
+    top: 0;
+    right: 12px;
+    left: 64px;
+    height: 1px;
+    content: "";
+    background: var(--app-border-color);
+}
+
+.home-dashboard .home-dashboard__menu-item:hover,
+.home-dashboard .home-dashboard__menu-item:focus-visible {
+    background: var(--app-surface-subtle);
+}
+
+.home-dashboard__item-icon-box {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    place-items: center;
+    border-radius: 9px;
+}
+
+.home-dashboard__item-icon-box svg {
+    width: 20px;
+    height: 20px;
+}
+
+.home-dashboard__item-info {
+    display: grid;
+    min-width: 0;
+    flex: 1 1 auto;
+    gap: 2px;
+}
+
+.home-dashboard__item-name {
+    overflow: hidden;
+    color: var(--app-text);
+    font-size: 14px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.home-dashboard__item-sub {
+    overflow: hidden;
+    color: var(--app-text-muted);
+    font-size: 12px;
+    font-weight: 400;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.home-dashboard__item-time {
+    flex: 0 0 auto;
+    padding: 2px 8px;
+    border-radius: 999px;
+    color: var(--app-text-muted);
+    background: var(--app-surface-subtle);
+    font-size: 11.5px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.home-dashboard__item-go {
+    display: flex;
+    flex: 0 0 auto;
+    color: var(--app-text-muted);
+    opacity: 0;
+    transform: translateX(-4px);
+    transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.home-dashboard .home-dashboard__menu-item:hover .home-dashboard__item-go,
+.home-dashboard .home-dashboard__menu-item:focus-visible .home-dashboard__item-go {
+    opacity: 1;
+    transform: none;
+}
+
+/* ==========================================================================
+   RESPONSIVE
+   ========================================================================== */
+@media (max-width: 1200px) {
+    .home-dashboard__stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 900px) {
+    .home-dashboard__hero {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .home-dashboard__hero-quote {
+        max-width: none;
+    }
+
+    .home-dashboard__security-grid,
+    .home-dashboard__menus-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 560px) {
+    .home-dashboard {
+        gap: 12px;
+    }
+
+    .home-dashboard__hero {
+        padding: 18px 16px;
+    }
+
+    .home-dashboard__avatar-wrap {
+        width: 60px;
+        height: 60px;
+        flex-basis: 60px;
+    }
+
+    .home-dashboard__stat-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+    }
+
+    .home-dashboard__stat-card {
+        min-height: 70px;
+    }
+
+    .home-dashboard__stat-icon {
+        width: 46px;
+        height: 46px;
+        flex-basis: 46px;
+    }
+
+    .home-dashboard__item-time {
+        display: none;
+    }
+}

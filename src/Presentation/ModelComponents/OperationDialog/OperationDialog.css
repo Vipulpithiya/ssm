@@ -1,0 +1,8 @@
+.operation-dialog {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.operation-dialog__value {
+    font-weight: 700;
+}

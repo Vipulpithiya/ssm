@@ -1,0 +1,56 @@
+.viewer
+{
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.viewer > :first-child
+{
+    margin-top: 0;
+}
+
+.viewer > :last-child
+{
+    margin-bottom: 0;
+}
+
+.viewer pre,
+.viewer table
+{
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.viewer pre
+{
+    padding: 12px;
+    border: 1px solid var(--citl-surface-border);
+    border-radius: 6px;
+    background: color-mix(in srgb, currentColor 5%, transparent);
+}
+
+.viewer code
+{
+    white-space: pre-wrap;
+}
+
+.viewer table
+{
+    border-collapse: collapse;
+}
+
+.viewer th,
+.viewer td
+{
+    padding: 8px 12px;
+    border: 1px solid var(--citl-surface-border);
+    text-align: start;
+}
+
+.viewer blockquote
+{
+    margin-inline: 0;
+    padding-inline-start: 12px;
+    border-inline-start: 3px solid var(--citl-surface-border);
+}

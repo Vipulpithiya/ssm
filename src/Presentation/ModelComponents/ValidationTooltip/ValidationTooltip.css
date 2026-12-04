@@ -1,0 +1,17 @@
+.validation-tooltip__anchor {
+    position: absolute;
+    inset-inline-end: 12px;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+}
+
+.validation-tooltip--inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    color: var(--app-error-text, var(--app-control-error));
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+}

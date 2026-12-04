@@ -1,0 +1,122 @@
+.frame {
+    background: var(--health-surface);
+    border: 1px solid var(--health-border);
+    color: var(--health-text);
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    overflow-x: auto;
+}
+
+.table {
+    border-spacing: 0;
+    inline-size: 100%;
+    min-inline-size: 54rem;
+    table-layout: fixed;
+}
+
+.serviceColumn {
+    width: 17%;
+}
+
+.statusColumn {
+    width: 11%;
+}
+
+.endpointColumn {
+    width: 23%;
+}
+
+.timeColumn {
+    width: 18%;
+}
+
+.latencyColumn {
+    width: 9%;
+}
+
+.detailsColumn {
+    width: 22%;
+}
+
+.table th,
+.table td {
+    border-block-end: 1px solid var(--health-border);
+    overflow-wrap: anywhere;
+    padding: 0.65rem 0.85rem;
+    text-align: start;
+    vertical-align: middle;
+}
+
+.table thead th {
+    background: var(--health-header);
+    color: var(--health-muted);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.table .center {
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+
+.table .group th {
+    background: var(--health-group);
+    padding: 0;
+}
+
+.groupButton {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+    display: flex;
+    font: inherit;
+    gap: 0.5rem;
+    inline-size: 100%;
+    padding: 0.5rem 0.85rem;
+    text-align: start;
+}
+
+.caret {
+    color: var(--health-muted);
+    font-size: 0.75rem;
+}
+
+.groupButton[aria-expanded="false"] .caret {
+    transform: rotate(-90deg);
+}
+
+.groupButton[aria-expanded="false"]:dir(rtl) .caret {
+    transform: rotate(90deg);
+}
+
+.frame:focus-visible,
+.groupButton:focus-visible {
+    outline: 2px solid var(--health-focus);
+    outline-offset: -2px;
+}
+
+.check th {
+    font-weight: 600;
+}
+
+.check:hover > *,
+.check:focus-within > * {
+    background: var(--health-header);
+}
+
+.table tbody:last-child tr:last-child > * {
+    border-block-end: 0;
+}
+
+.references {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.65rem;
+    margin-block-start: 0.2rem;
+}
+
+.references > a {
+    white-space: nowrap;
+}
