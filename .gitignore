@@ -9,11 +9,6 @@ coverage/
 playwright-report/
 test-results/
 /output/
-*.sql
-/database/
-/deploy/sql/
-/docs/sql/
-/docs/sql-schema-*.json
 *.tsbuildinfo
 *.log
 npm-debug.log*
@@ -24,3 +19,8 @@ pnpm-debug.log*
 Thumbs.db
 .idea/
 .vscode/
+
+.claude
+backup
+temp
+.env

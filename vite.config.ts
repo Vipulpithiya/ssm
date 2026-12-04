@@ -61,7 +61,8 @@ function splitAntDesignDependencies(): Plugin
 }
 
 export default defineConfig(({ mode }) => ({
-    base: mode === "production" ? "/UTCLSDM/" : "/",
+    // Vercel serves the build from the domain root; IIS hosts it under /UTCLSDM/.
+    base: mode === "production" && !process.env.VERCEL ? "/UTCLSDM/" : "/",
     build: {
         manifest: true,
     },

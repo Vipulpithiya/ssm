@@ -1,0 +1,6 @@
+{
+    "rewrites": [
+        { "source": "/UTCLSDMAPI/:path*", "destination": "https://www.citl.co.in/UTCLSDMAPI/:path*" },
+        { "source": "/(.*)", "destination": "/index.html" }
+    ]
+}
