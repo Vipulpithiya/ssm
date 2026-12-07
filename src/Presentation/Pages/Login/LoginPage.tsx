@@ -148,6 +148,9 @@ function LoginForm({ busy, onSubmit }: { readonly busy: boolean; readonly onSubm
     const { token } = theme.useToken();
     const vertical = { display: "flex", flexDirection: "column" } as const;
     const fieldLayout = { ...vertical, gap: token.paddingXS };
+    // Fixed-height slot under each input: the message appears inside it, so nothing below moves.
+    const errorSlot = { display: "flex", alignItems: "center", height: token.paddingLG, minWidth: 0, lineHeight: 1 } as const;
+    const errorText = { color: token.colorError, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } as const;
     const prewarmLoginContext = usePrewarmLoginContext();
     const [ errors, setErrors ] = useState<Partial<LoginCredentials>>({});
 
@@ -171,7 +174,7 @@ function LoginForm({ busy, onSubmit }: { readonly busy: boolean; readonly onSubm
     }
 
     return <form aria-busy={busy} aria-label="Sign in" noValidate onSubmit={submitForm}>
-            <div style={{ ...vertical, gap: token.paddingLG }}>
+            <div style={vertical}>
                 <div style={fieldLayout}>
                     <label htmlFor="login-user">{"User name, email, or mobile number"}</label>
                     <Input
@@ -194,7 +197,9 @@ function LoginForm({ busy, onSubmit }: { readonly busy: boolean; readonly onSubm
                             setErrors((current) => current.user === undefined ? current : { ...current, user: undefined });
                         }}
                     />
-                    {errors.user ? <small id="login-user-error" role="alert">{errors.user}</small> : null}
+                </div>
+                <div style={errorSlot}>
+                    {errors.user ? <small id="login-user-error" role="alert" style={errorText} title={errors.user}>{errors.user}</small> : null}
                 </div>
                 <div style={fieldLayout}>
                     <label htmlFor="login-password">{"Password"}</label>
@@ -213,7 +218,9 @@ function LoginForm({ busy, onSubmit }: { readonly busy: boolean; readonly onSubm
                         status={errors.password ? "error" : undefined}
                         onChange={(): void => setErrors((current) => current.password === undefined ? current : { ...current, password: undefined })}
                     />
-                    {errors.password ? <small id="login-password-error" role="alert">{errors.password}</small> : null}
+                </div>
+                <div style={errorSlot}>
+                    {errors.password ? <small id="login-password-error" role="alert" style={errorText} title={errors.password}>{errors.password}</small> : null}
                 </div>
                 <Button aria-busy={busy} aria-label="Sign in" block disabled={busy} htmlType="submit"
                     icon={<ArrowRightOutlined aria-hidden="true" />} loading={busy} size="large" type="primary">

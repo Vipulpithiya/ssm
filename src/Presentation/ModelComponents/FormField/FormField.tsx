@@ -1,5 +1,6 @@
 import { Form } from "antd";
 import type { ReactNode } from "react";
+import "./FormField.css";
 
 export interface FormFieldProps
 {
@@ -15,15 +16,18 @@ export interface FormFieldProps
 
 export function FormField({ children, controlId, error, helperText, info, label, messageId, required }: FormFieldProps): React.JSX.Element
 {
-    const errorMessage = error === undefined ? undefined : <span id={messageId} role="alert">{error}</span>;
+    const errorMessage = error === undefined ? undefined : <span className="form-field__error" id={messageId} role="alert" title={error}>{error}</span>;
     const helper = error === undefined && helperText !== undefined ? <div id={messageId}>{helperText}</div> : null;
     const information = info ? <div id={messageId === undefined ? undefined : `${messageId}-info`}>{info}</div> : null;
+    const extra = helper || information ? <>{helper}{information}</> : undefined;
+
+    // Fields with helper/info text keep the message in flow, where it takes the helper line's place.
+    const hasSupportingText = helperText !== undefined || Boolean(info);
 
     return (
         <Form.Item
-            className="form-field"
-            extra={helper || information ? <>{helper}{information}</> : undefined}
-            help={errorMessage}
+            className={hasSupportingText ? "form-field form-field--with-extra" : "form-field"}
+            extra={extra}
             htmlFor={controlId}
             label={label}
             layout="vertical"
@@ -31,6 +35,7 @@ export function FormField({ children, controlId, error, helperText, info, label,
             validateStatus={error === undefined ? undefined : "error"}
         >
             {children}
+            {errorMessage}
         </Form.Item>
     );
 }

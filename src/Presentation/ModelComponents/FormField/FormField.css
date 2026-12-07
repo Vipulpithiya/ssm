@@ -1,0 +1,23 @@
+/* Reserves room under every field so a validation message never moves the controls below it. */
+.form-field {
+    padding-block-end: 6px;
+}
+
+/* Sits in the reserved room plus the row gap, out of the layout flow. */
+.form-field__error {
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline: 0;
+    overflow: hidden;
+    color: var(--app-error-text, var(--app-control-error));
+    font-size: 0.75rem;
+    line-height: 18px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Helper/info text already occupies that room, so the message stays in flow above it. */
+.form-field--with-extra .form-field__error {
+    position: static;
+    display: block;
+}
