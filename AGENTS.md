@@ -3,9 +3,9 @@
 ## Scope
 
 - This repository is frontend-only.
-- The frontend consumes the existing UTCLSDMAPI service at `https://www.citl.co.in/UTCLSDMAPI`.
-- The OpenAPI document is `https://www.citl.co.in/UTCLSDMAPI/swagger/v1/swagger.json`.
-- Do not create a replacement backend or duplicate existing UTCLSDMAPI behavior in this repository.
+- The frontend consumes the existing TESTAPI service at `https://www.citl.co.in/TESTAPI`.
+- The OpenAPI document is `https://www.citl.co.in/TESTAPI/swagger/v1/swagger.json`.
+- Do not create a replacement backend or duplicate existing TESTAPI behavior in this repository.
 
 ## Frontend architecture
 
@@ -32,7 +32,7 @@
 - Toolbar visibility is driven only by `Login/Branch/Menu -> Login_Branch_Menus_Actions` for the authenticated user and active branch. Screens must not hardcode user permissions.
 - Known toolbar ordering is `New`, `Edit`, `View`, `Delete`; special single-purpose actions such as `Manage`, `Configure`, and `Reset` are also supported.
 - After a branch switch, validate the candidate session before committing the replacement token; then update the cached session from that validated response and reload menu authorization for the new branch.
-- UI permission hiding is not a backend security boundary; UTCLSDMAPI mutation endpoints should independently enforce authorization.
+- UI permission hiding is not a backend security boundary; TESTAPI mutation endpoints should independently enforce authorization.
 
 ## Performance and quality rules
 
@@ -59,7 +59,7 @@
 ## Source of truth
 
 - Use the live OpenAPI contract for request shape, validation rules, authentication, and endpoint behavior.
-- Prefer existing UTCLSDMAPI endpoints over direct SQL data access in application code.
+- Prefer existing TESTAPI endpoints over direct SQL data access in application code.
 
 ## API regression rule
 

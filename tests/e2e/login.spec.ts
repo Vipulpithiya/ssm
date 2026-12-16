@@ -31,8 +31,8 @@ async function prepareAnonymousLogin(page: Page): Promise<void>
     {
         localStorage.removeItem("utclsdm.authentication.token");
     });
-    await page.route("**/UTCLSDMAPI/api/Login/Brand/Settings", async (route) => route.fulfill({ json: brandResponse }));
-    await page.route("**/UTCLSDMAPI/api/Login/Page/Settings", async (route) => route.fulfill({ json: pageResponse }));
+    await page.route("**/TESTAPI/api/Login/Brand/Settings", async (route) => route.fulfill({ json: brandResponse }));
+    await page.route("**/TESTAPI/api/Login/Page/Settings", async (route) => route.fulfill({ json: pageResponse }));
 }
 
 test("Login shows a startup spinner, then loads branding in place", async ({ page }) =>
@@ -61,12 +61,12 @@ test("Login shows a startup spinner, then loads branding in place", async ({ pag
         await moduleGate.promise;
         await route.continue();
     });
-    await page.route("**/UTCLSDMAPI/api/Login/Page/Settings", async (route) =>
+    await page.route("**/TESTAPI/api/Login/Page/Settings", async (route) =>
     {
         await settingsGate.promise;
         await route.fulfill({ json: pageResponse });
     });
-    await page.route("**/UTCLSDMAPI/api/Login/Brand/Settings", async (route) =>
+    await page.route("**/TESTAPI/api/Login/Brand/Settings", async (route) =>
     {
         await brandGate.promise;
         await route.fulfill({ json: brandResponse });
@@ -89,8 +89,8 @@ test("Login shows a startup spinner, then loads branding in place", async ({ pag
         await expect(brandingProgress).toHaveCount(0);
 
         const requests = Promise.all([
-            page.waitForRequest("**/UTCLSDMAPI/api/Login/Page/Settings"),
-            page.waitForRequest("**/UTCLSDMAPI/api/Login/Brand/Settings"),
+            page.waitForRequest("**/TESTAPI/api/Login/Page/Settings"),
+            page.waitForRequest("**/TESTAPI/api/Login/Brand/Settings"),
         ]);
         moduleGate.resolve();
         await requests;
@@ -103,7 +103,7 @@ test("Login shows a startup spinner, then loads branding in place", async ({ pag
         const password = page.getByLabel("Password", { exact: true });
         await password.fill("test-password");
 
-        const settings = page.waitForResponse("**/UTCLSDMAPI/api/Login/Page/Settings");
+        const settings = page.waitForResponse("**/TESTAPI/api/Login/Page/Settings");
         settingsGate.resolve();
         await settings;
         await expect(brandingProgress).toBeVisible();
@@ -129,7 +129,7 @@ test("failed Login branding clears progress and leaves Sign in available", async
 {
     await prepareAnonymousLogin(page);
     const brandGate = Promise.withResolvers<void>();
-    await page.route("**/UTCLSDMAPI/api/Login/Brand/Settings", async (route) =>
+    await page.route("**/TESTAPI/api/Login/Brand/Settings", async (route) =>
     {
         await brandGate.promise;
         await route.fulfill({ status: 502, json: { message: "Upstream failure" } });
@@ -153,7 +153,7 @@ test("anonymous Login is immediately interactive, validates locally and has no p
     await page.setViewportSize({ width: 1440, height: 900 });
     await prepareAnonymousLogin(page);
     let authenticationRequests = 0;
-    await page.route("**/UTCLSDMAPI/api/Login/Authentication", async (route) =>
+    await page.route("**/TESTAPI/api/Login/Authentication", async (route) =>
     {
         authenticationRequests += 1;
         await route.abort();
@@ -245,7 +245,7 @@ test("public Login branding is reused from session cache on reload", async ({ pa
     {
         if (request.resourceType() === "script") scripts.push(new URL(request.url()).pathname);
     });
-    await page.route("**/UTCLSDMAPI/api/Login/Brand/Settings", async (route) =>
+    await page.route("**/TESTAPI/api/Login/Brand/Settings", async (route) =>
     {
         brandRequests += 1;
         await route.fulfill({ json: {
@@ -253,7 +253,7 @@ test("public Login branding is reused from session cache on reload", async ({ pa
             tables: { Brand_Settings: [ { ...brandResponse.tables.Brand_Settings[0], Brand_Promotional_Text: brandingText } ] },
         } });
     });
-    await page.route("**/UTCLSDMAPI/api/Login/Page/Settings", async (route) =>
+    await page.route("**/TESTAPI/api/Login/Page/Settings", async (route) =>
     {
         pageSettingsRequests += 1;
         await route.fulfill({ json: pageResponse });
@@ -302,13 +302,13 @@ test("production Login makes no Google Fonts requests", async ({ page }) =>
 
 test("Login defers authenticated styles and loads styled feedback only when needed", async ({ page }) =>
 {
-    await page.route("**/UTCLSDMAPI/**", route => route.fulfill({status: 403, json: {message: "Unexpected test request"}}));
+    await page.route("**/TESTAPI/**", route => route.fulfill({status: 403, json: {message: "Unexpected test request"}}));
     await prepareAnonymousLogin(page);
     await page.route("https://api.ipify.org/**", route => route.fulfill({json: {ip: "203.0.113.10"}}));
     await page.route("https://api64.ipify.org/**", route => route.fulfill({json: {ip: "203.0.113.10"}}));
     let loginAttempts = 0;
     const firstReply = Promise.withResolvers<void>();
-    await page.route("**/UTCLSDMAPI/api/Login/Authentication", async (route) =>
+    await page.route("**/TESTAPI/api/Login/Authentication", async (route) =>
     {
         expect(route.request().postDataJSON()).toMatchObject({ Login_User: "fixture-user", Login_Password: "FixturePassword123!" });
         loginAttempts += 1;
@@ -377,7 +377,7 @@ test("Login uses the configured image at the top left on desktop and mobile", as
 {
     const leftImage = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9WDY2v8AAAAASUVORK5CYII=";
     await prepareAnonymousLogin(page);
-    await page.route("**/UTCLSDMAPI/api/Login/Page/Settings", (route) => route.fulfill({ json: {
+    await page.route("**/TESTAPI/api/Login/Page/Settings", (route) => route.fulfill({ json: {
         ...pageResponse,
         tables: { Login_Page_Settings: [ { ...pageResponse.tables.Login_Page_Settings[0], Login_Page_Left_Image: leftImage } ] },
     } }));
@@ -419,7 +419,7 @@ test("login does not wait indefinitely for unresponsive geolocation", async ({ p
     await page.route("https://api.ipify.org/**", async (route) => route.fulfill({ json: { ip: "203.0.113.10" } }));
     await page.route("https://api64.ipify.org/**", async (route) => route.fulfill({ json: { ip: "203.0.113.10" } }));
     let receivedLogin = false;
-    await page.route("**/UTCLSDMAPI/api/Login/Authentication", async (route) =>
+    await page.route("**/TESTAPI/api/Login/Authentication", async (route) =>
     {
         receivedLogin = true;
         expect(route.request().postDataJSON()).toMatchObject({

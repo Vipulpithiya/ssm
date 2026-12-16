@@ -54,7 +54,7 @@ test("Login follows BigDataCloud's redirect under the deployed CSP and submits t
     });
     await cdp.send("Fetch.enable", { patterns: [
         { urlPattern: "*/UTCLSDM/login", requestStage: "Response" },
-        { urlPattern: "*/UTCLSDMAPI/*", requestStage: "Request" },
+        { urlPattern: "*/TESTAPI/*", requestStage: "Request" },
         ...[ "api.ipify.org", "api64.ipify.org", "api.bigdatacloud.net", "api-bdc.io" ]
             .map(host => ({ urlPattern: `https://${host}/*`, requestStage: "Request" })),
     ] });

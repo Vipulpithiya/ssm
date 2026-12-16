@@ -15,7 +15,7 @@ async function fixture(context: BrowserContext, persona: Persona, branch: number
     const writes: Array<{ token: string; body: Record<string, unknown> }> = [];
     const reads: string[] = [];
     // Every API request is intercepted, including failures and writes: no test can mutate UTCLSDMAPI.
-    await context.route("**/UTCLSDMAPI/**", async (route) =>
+    await context.route("**/TESTAPI/**", async (route) =>
     {
         const request = route.request();
         const url = new URL(request.url());
@@ -233,7 +233,7 @@ test("a late Save response cannot restore the previous user's token or show its 
     let finish!: () => Promise<void>;
     let started!: () => void;
     const pending = new Promise<void>(resolve => { started = resolve; });
-    await context.route("**/UTCLSDMAPI/api/Administration/Security/Role/Save", async route => {
+    await context.route("**/TESTAPI/api/Administration/Security/Role/Save", async route => {
         finish = () => route.fulfill({ headers: { "x-renewed-token": token("admin", 4) }, json: {
             tables: { Role_Master: [ { ReturnVal: 1, ReturnType: "S", ReturnMessage: "Old user's Save completed" } ] }, outputParameters: {},
         } });
@@ -258,7 +258,7 @@ for (const phase of [ "profile-save", "photo-upload" ] as const)
     test(`switching users during ${phase} cannot update the replacement profile`, async ({ context, page }) =>
     {
         await fixture(context, "admin", 4);
-        await context.route("**/UTCLSDMAPI/api/Profile/Details", route => {
+        await context.route("**/TESTAPI/api/Profile/Details", route => {
             const viewer = route.request().headers()["authorization"] === `Bearer ${token("viewer", 5)}`;
             return route.fulfill({json: {tables: {Profile_Details: [{Login_User_Name: viewer ? "viewer" : "admin",
                 Login_Display_Name: viewer ? "viewer" : "admin", Login_Email: "test@example.org", Login_Mobile_No: "+15550001111", Login_Profile_Pic: ""}]}}});
@@ -267,12 +267,12 @@ for (const phase of [ "profile-save", "photo-upload" ] as const)
         let started!: () => void;
         const pending = new Promise<void>(resolve => { started = resolve; });
         let profileWrites = 0;
-        await context.route("**/UTCLSDMAPI/api/Profile/Update", async route => {
+        await context.route("**/TESTAPI/api/Profile/Update", async route => {
             profileWrites++;
             finish = () => route.fulfill({json: {tables: {Profile_Update: [{ReturnVal: 1, ReturnMessage: "Old profile saved"}]}}});
             started();
         });
-        if (phase === "photo-upload") await context.route("**/UTCLSDMAPI/api/File/Image/Upload", async route => {
+        if (phase === "photo-upload") await context.route("**/TESTAPI/api/File/Image/Upload", async route => {
             finish = () => route.fulfill({json: {tables: {File_Upload: [{
                 File_GUID: "12345678-1234-1234-1234-123456789abc", Saved_File_Name: "portrait.png", File_Name: "portrait.png",
                 File_Extension: "png", File_Content_Type: "image/png", File_Size: 200,

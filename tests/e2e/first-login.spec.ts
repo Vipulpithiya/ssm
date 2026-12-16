@@ -14,14 +14,14 @@ test("first login requires password change before menus or Home load", async ({ 
 
     await page.route("https://api.ipify.org/**", async (route) => route.fulfill({ json: { ip: "203.0.113.10" } }));
     await page.route("https://api64.ipify.org/**", async (route) => route.fulfill({ json: { ip: "203.0.113.10" } }));
-    await page.route("**/UTCLSDMAPI/api/Login/Page/Settings", async (route) => route.fulfill({ json: { tables: { Login_Page_Settings: [ { Login_Page_Narration: "Regular", Login_Page_Welcome_Text: "Welcome to UTCLSDM" } ] }, outputParameters: {} } }));
-    await page.route("**/UTCLSDMAPI/api/Login/Brand/Settings", async (route) => route.fulfill({ json: { tables: { Brand_Settings: [ { Brand_Powered_By_Text: "Cradle Information Technologies Private Limited" } ] }, outputParameters: {} } }));
-    await page.route("**/UTCLSDMAPI/api/Login/Authentication", async (route) => route.fulfill({ json: {
+    await page.route("**/TESTAPI/api/Login/Page/Settings", async (route) => route.fulfill({ json: { tables: { Login_Page_Settings: [ { Login_Page_Narration: "Regular", Login_Page_Welcome_Text: "Welcome to UTCLSDM" } ] }, outputParameters: {} } }));
+    await page.route("**/TESTAPI/api/Login/Brand/Settings", async (route) => route.fulfill({ json: { tables: { Brand_Settings: [ { Brand_Powered_By_Text: "Cradle Information Technologies Private Limited" } ] }, outputParameters: {} } }));
+    await page.route("**/TESTAPI/api/Login/Authentication", async (route) => route.fulfill({ json: {
         success: true,
         token: "first-login-token",
         data: { outputParameters: {}, tables: { Login_Check: [ { ReturnVal: 2, ReturnMessage: "Password change required", Session_Login_ID: 100, Session_Branch_Code: 1 } ] } },
     } }));
-    await page.route("**/UTCLSDMAPI/api/Login/Session/Initialize", async (route) =>
+    await page.route("**/TESTAPI/api/Login/Session/Initialize", async (route) =>
     {
         sessionCalls += 1;
         await route.fulfill({ json: { outputParameters: {}, tables: {
@@ -29,14 +29,14 @@ test("first login requires password change before menus or Home load", async ({ 
             Login_Branch_List: [ { Branch_Code: 1, Branch_Name: "Main", Tenant_Code: 10, Tenant_Name: "Tenant" } ],
         } } });
     });
-    await page.route("**/UTCLSDMAPI/api/Login/Branch/Menu", async (route) =>
+    await page.route("**/TESTAPI/api/Login/Branch/Menu", async (route) =>
     {
         menuCalls += 1;
         await route.fulfill({ json: { outputParameters: {}, tables: { Login_Branch_Menus: [], Login_Branch_Menus_Actions: [] } } });
     });
-    await page.route("**/UTCLSDMAPI/api/Home/Initialize", async (route) => route.fulfill({ json: { outputParameters: {}, tables: { Home_Page_User: [ { Login_Greeting: "Welcome", Login_Display_Name: "Test User" } ], Home_Page_Favorite_Menus: [] } } }));
-    await page.route("**/UTCLSDMAPI/api/Home/Activity", async (route) => route.fulfill({ json: { outputParameters: {}, tables: { Home_Previous_Login: [], Home_Recent_Menus: [] } } }));
-    await page.route("**/UTCLSDMAPI/api/Login/Change-Password/First-Login", async (route) =>
+    await page.route("**/TESTAPI/api/Home/Initialize", async (route) => route.fulfill({ json: { outputParameters: {}, tables: { Home_Page_User: [ { Login_Greeting: "Welcome", Login_Display_Name: "Test User" } ], Home_Page_Favorite_Menus: [] } } }));
+    await page.route("**/TESTAPI/api/Home/Activity", async (route) => route.fulfill({ json: { outputParameters: {}, tables: { Home_Previous_Login: [], Home_Recent_Menus: [] } } }));
+    await page.route("**/TESTAPI/api/Login/Change-Password/First-Login", async (route) =>
     {
         passwordCalls += 1;
         passwords.push(route.request().postDataJSON());

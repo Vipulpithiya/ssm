@@ -126,13 +126,13 @@ test("complete frontend auth lifecycle remains stable without refresh", async ({
 
     await page.route("https://api.ipify.org/**", async (route) => route.fulfill({ json: { ip: "203.0.113.10" } }));
     await page.route("https://api64.ipify.org/**", async (route) => route.fulfill({ json: { ip: "203.0.113.10" } }));
-    await page.route("**/UTCLSDMAPI/api/Login/Page/Settings", async (route) => route.fulfill({ json: publicPage }));
-    await page.route("**/UTCLSDMAPI/api/Login/Brand/Settings", async (route) =>
+    await page.route("**/TESTAPI/api/Login/Page/Settings", async (route) => route.fulfill({ json: publicPage }));
+    await page.route("**/TESTAPI/api/Login/Brand/Settings", async (route) =>
     {
         brandRequests += 1;
         await route.fulfill({ json: publicBrand });
     });
-    await page.route("**/UTCLSDMAPI/api/Login/Authentication", async (route) =>
+    await page.route("**/TESTAPI/api/Login/Authentication", async (route) =>
     {
         loginRequests += 1;
         loginPayload = route.request().postDataJSON() as Record<string, unknown>;
@@ -150,7 +150,7 @@ test("complete frontend auth lifecycle remains stable without refresh", async ({
             },
         });
     });
-    await page.route("**/UTCLSDMAPI/api/Login/Session/Initialize", async (route) =>
+    await page.route("**/TESTAPI/api/Login/Session/Initialize", async (route) =>
     {
         sessionRequests += 1;
         if (sessionRequests === 1) await sessionGate.promise;
@@ -173,7 +173,7 @@ test("complete frontend auth lifecycle remains stable without refresh", async ({
 
         await route.fulfill({ json: initializedSession });
     });
-    await page.route("**/UTCLSDMAPI/api/Login/Branch/Menu", async (route) =>
+    await page.route("**/TESTAPI/api/Login/Branch/Menu", async (route) =>
     {
         menuRequests += 1;
         if (menuRequests === 1)
@@ -188,7 +188,7 @@ test("complete frontend auth lifecycle remains stable without refresh", async ({
         } } : menuResponse });
         if (menuRequests === 1) firstMenuCompleted = true;
     });
-    await page.route("**/UTCLSDMAPI/api/Login/Branch/Switch", async (route) =>
+    await page.route("**/TESTAPI/api/Login/Branch/Switch", async (route) =>
     {
         branchSwitchRequests += 1;
         await route.fulfill({
@@ -203,26 +203,26 @@ test("complete frontend auth lifecycle remains stable without refresh", async ({
             },
         });
     });
-    await page.route("**/UTCLSDMAPI/api/Home/Initialize", async (route) =>
+    await page.route("**/TESTAPI/api/Home/Initialize", async (route) =>
     {
         homeRequests += 1;
         if (!firstMenuCompleted) homeStartedBeforeMenuCompleted = true;
         if (homeRequests === 1) await homeGate.promise;
         await route.fulfill({ json: homeInitialize });
     });
-    await page.route("**/UTCLSDMAPI/api/Home/Activity", async (route) =>
+    await page.route("**/TESTAPI/api/Home/Activity", async (route) =>
     {
         if (!firstMenuCompleted) homeStartedBeforeMenuCompleted = true;
         await route.fulfill({ json: homeActivity });
     });
-    await page.route("**/UTCLSDMAPI/api/Profile/Recent-Menus/Update", async (route) =>
+    await page.route("**/TESTAPI/api/Profile/Recent-Menus/Update", async (route) =>
     {
         recentMenuRequests += 1;
         recentMenuPayload = route.request().postDataJSON();
         expect(route.request().headers()["authorization"]).toBe("Bearer initial-token");
         await route.fulfill({ json: { tables: { Login_Menu_Recent_Update: [ { ReturnVal: 1, ReturnMessage: "Updated" } ] }, outputParameters: {} } });
     });
-    await page.route("**/UTCLSDMAPI/api/Profile/Change-Password", async (route) =>
+    await page.route("**/TESTAPI/api/Profile/Change-Password", async (route) =>
     {
         passwordChangeRequests += 1;
         expect(route.request().headers()["authorization"]).toBe("Bearer good-branch-token");
@@ -231,7 +231,7 @@ test("complete frontend auth lifecycle remains stable without refresh", async ({
             ? { ReturnVal: 0, ReturnMessage: "Current password is incorrect." }
             : { ReturnVal: 1, ReturnMessage: "Password changed successfully." } ] }, outputParameters: {} } });
     });
-    await page.route("**/UTCLSDMAPI/api/Profile/Details", async (route) => route.fulfill({
+    await page.route("**/TESTAPI/api/Profile/Details", async (route) => route.fulfill({
         json: { tables: { Profile_Details: [ {
             Login_User_Name: "test-user", Login_Display_Name: "Test User", Login_Email: "test@example.com",
             Login_Mobile_No: "1234567890", Login_Profile_Pic: null,
@@ -240,11 +240,11 @@ test("complete frontend auth lifecycle remains stable without refresh", async ({
 
     // The test token is synthetic and must never be sent to live UTCLSDMAPI.
     // Mock both Grid endpoints so synthetic test credentials cannot reach live UTCLSDMAPI.
-    await page.route("**/UTCLSDMAPI/api/System/DataGrid/Initialize", async (route) => route.fulfill({
+    await page.route("**/TESTAPI/api/System/DataGrid/Initialize", async (route) => route.fulfill({
         status: 403,
         json: { success: false, error: "This Grid initialization is not authorized for the branch." },
     }));
-    await page.route("**/UTCLSDMAPI/api/System/DataGrid/Execute", async (route) => route.fulfill({
+    await page.route("**/TESTAPI/api/System/DataGrid/Execute", async (route) => route.fulfill({
         status: 403,
         json: { success: false, error: "This Grid query is not authorized for the branch." },
     }));
@@ -284,7 +284,7 @@ test("complete frontend auth lifecycle remains stable without refresh", async ({
         await expect(signInProgress).toBeVisible();
         await expect(fullscreenSpinner).toBeVisible();
 
-        const menuResponse = page.waitForResponse("**/UTCLSDMAPI/api/Login/Branch/Menu");
+        const menuResponse = page.waitForResponse("**/TESTAPI/api/Login/Branch/Menu");
         menuGate.resolve();
         await (await menuResponse).finished();
         await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
@@ -420,7 +420,7 @@ test("complete frontend auth lifecycle remains stable without refresh", async ({
 
     await page.getByRole("button", { name: "Change current branch" }).click();
     await page.getByRole("menuitem", { name: /Second Branch/u }).click();
-    await expect(page.getByText(/UTCLSDMAPI returned branch 1 after selecting branch 2/u)).toBeVisible();
+    await expect(page.getByText(/TESTAPI returned branch 1 after selecting branch 2/u)).toBeVisible();
     expect(branchSwitchRequests).toBe(1);
     expect(sessionRequests).toBe(4);
     await expect(page.getByRole("button", { name: "Change current branch" })).toHaveAttribute("title", "Main Branch");
@@ -527,12 +527,12 @@ test("signing out keeps a visible spinner until the Login form has loaded", asyn
 {
     const loginCode = Promise.withResolvers<void>();
     await page.addInitScript(() => localStorage.setItem("utclsdm.authentication.token", "existing-token"));
-    await page.route("**/UTCLSDMAPI/api/Login/Session/Initialize", route => route.fulfill({ json: initializedSession }));
-    await page.route("**/UTCLSDMAPI/api/Login/Branch/Menu", route => route.fulfill({ json: menuResponse }));
-    await page.route("**/UTCLSDMAPI/api/Login/Page/Settings", route => route.fulfill({ json: publicPage }));
-    await page.route("**/UTCLSDMAPI/api/Login/Brand/Settings", route => route.fulfill({ json: publicBrand }));
-    await page.route("**/UTCLSDMAPI/api/Home/Initialize", route => route.fulfill({ json: homeInitialize }));
-    await page.route("**/UTCLSDMAPI/api/Home/Activity", route => route.fulfill({ json: homeActivity }));
+    await page.route("**/TESTAPI/api/Login/Session/Initialize", route => route.fulfill({ json: initializedSession }));
+    await page.route("**/TESTAPI/api/Login/Branch/Menu", route => route.fulfill({ json: menuResponse }));
+    await page.route("**/TESTAPI/api/Login/Page/Settings", route => route.fulfill({ json: publicPage }));
+    await page.route("**/TESTAPI/api/Login/Brand/Settings", route => route.fulfill({ json: publicBrand }));
+    await page.route("**/TESTAPI/api/Home/Initialize", route => route.fulfill({ json: homeInitialize }));
+    await page.route("**/TESTAPI/api/Home/Activity", route => route.fulfill({ json: homeActivity }));
     await page.route("**/assets/LoginPage-*.js", async (route) =>
     {
         await loginCode.promise;
@@ -559,11 +559,11 @@ test("signing out keeps a visible spinner until the Login form has loaded", asyn
 test("Home stays usable while recent activity is slow or unavailable", async ({ page }) =>
 {
     await page.addInitScript(() => localStorage.setItem("utclsdm.authentication.token", "existing-token"));
-    await page.route("**/UTCLSDMAPI/api/Login/Session/Initialize", async (route) => route.fulfill({ json: initializedSession }));
-    await page.route("**/UTCLSDMAPI/api/Login/Branch/Menu", async (route) => route.fulfill({ json: menuResponse }));
-    await page.route("**/UTCLSDMAPI/api/Login/Brand/Settings", async (route) => route.fulfill({ json: publicBrand }));
-    await page.route("**/UTCLSDMAPI/api/Home/Initialize", async (route) => route.fulfill({ json: homeInitialize }));
-    await page.route("**/UTCLSDMAPI/api/Home/Activity", async (route) =>
+    await page.route("**/TESTAPI/api/Login/Session/Initialize", async (route) => route.fulfill({ json: initializedSession }));
+    await page.route("**/TESTAPI/api/Login/Branch/Menu", async (route) => route.fulfill({ json: menuResponse }));
+    await page.route("**/TESTAPI/api/Login/Brand/Settings", async (route) => route.fulfill({ json: publicBrand }));
+    await page.route("**/TESTAPI/api/Home/Initialize", async (route) => route.fulfill({ json: homeInitialize }));
+    await page.route("**/TESTAPI/api/Home/Activity", async (route) =>
     {
         await new Promise<void>((resolve) => setTimeout(resolve, 2_000));
         await route.fulfill({ status: 502, json: { message: "Unavailable" } });
@@ -583,11 +583,11 @@ test("Home stays usable while recent activity is slow or unavailable", async ({ 
 test("Home shows session identity when Home initialization is unavailable", async ({ page }) =>
 {
     await page.addInitScript(() => localStorage.setItem("utclsdm.authentication.token", "existing-token"));
-    await page.route("**/UTCLSDMAPI/api/Login/Session/Initialize", async (route) => route.fulfill({ json: initializedSession }));
-    await page.route("**/UTCLSDMAPI/api/Login/Branch/Menu", async (route) => route.fulfill({ json: menuResponse }));
-    await page.route("**/UTCLSDMAPI/api/Login/Brand/Settings", async (route) => route.fulfill({ json: publicBrand }));
-    await page.route("**/UTCLSDMAPI/api/Home/Initialize", async (route) => route.fulfill({ status: 502, json: { message: "Unavailable" } }));
-    await page.route("**/UTCLSDMAPI/api/Home/Activity", async (route) => route.fulfill({ json: homeActivity }));
+    await page.route("**/TESTAPI/api/Login/Session/Initialize", async (route) => route.fulfill({ json: initializedSession }));
+    await page.route("**/TESTAPI/api/Login/Branch/Menu", async (route) => route.fulfill({ json: menuResponse }));
+    await page.route("**/TESTAPI/api/Login/Brand/Settings", async (route) => route.fulfill({ json: publicBrand }));
+    await page.route("**/TESTAPI/api/Home/Initialize", async (route) => route.fulfill({ status: 502, json: { message: "Unavailable" } }));
+    await page.route("**/TESTAPI/api/Home/Activity", async (route) => route.fulfill({ json: homeActivity }));
 
     await page.goto("/UTCLSDM/");
     await expect(page.locator(".home-dashboard__hero-title")).toContainText(/Good Morning\s+Test User/iu);

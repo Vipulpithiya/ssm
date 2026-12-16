@@ -14,7 +14,7 @@ test("finance keeps API action order and reloads the same record for another bra
         if (!localStorage.getItem("utclsdm.authentication.token")) localStorage.setItem("utclsdm.authentication.token", value);
     }, token(1, 4));
     // All API traffic stays in this fixture, including branch switching; no live data is changed.
-    await context.route("**/UTCLSDMAPI/**", async route =>
+    await context.route("**/TESTAPI/**", async route =>
     {
         const request = route.request();
         const path = new URL(request.url()).pathname;

@@ -1,4 +1,4 @@
-const DefaultApiBaseUrl = "/UTCLSDMAPI";
+const DefaultApiBaseUrl = "/TESTAPI";
 
 function normalizeBaseUrl(value: string): string
 {

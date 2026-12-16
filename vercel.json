@@ -1,6 +1,6 @@
 {
     "rewrites": [
-        { "source": "/UTCLSDMAPI/:path*", "destination": "https://www.citl.co.in/UTCLSDMAPI/:path*" },
+        { "source": "/TESTAPI/:path*", "destination": "https://www.citl.co.in/TESTAPI/:path*" },
         { "source": "/(.*)", "destination": "/index.html" }
     ]
 }

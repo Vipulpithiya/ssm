@@ -3,7 +3,7 @@
 UTCLSDM is the **only** production build in this repository.
 
 - `npm run build`: Vite base path `/UTCLSDM/`, HTML title `UTCLSDM`.
-- API base: `/UTCLSDMAPI`, also the development/preview proxy path.
+- API base: `/TESTAPI`, also the development/preview proxy path.
 - `npm run test:e2e` includes a public API smoke test; optionally set
   `UTCL_SMOKE_ORIGIN=https://www.citl.co.in` to run that test against
   the deployed site.
@@ -14,9 +14,9 @@ UTCLSDM is the **only** production build in this repository.
 - Site: `citl.co.in`
 - Application: `/utclsdm`
 - Physical folder: `D:\citl.co.in\Apps\CITLUTCL`
-- Application pool: `citlrootpool` (shared with `/UTCLSDMAPI`)
+- Application pool: `citlrootpool` (shared with `/TESTAPI`)
 - URL: `https://www.citl.co.in/UTCLSDM/`
-- API Swagger: `https://www.citl.co.in/UTCLSDMAPI/swagger/index.html`
+- API Swagger: `https://www.citl.co.in/TESTAPI/swagger/index.html`
 
 The deployment checks the **exact** IIS application path and folder;
 it never modifies the API application or other IIS applications.

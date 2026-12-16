@@ -26,22 +26,22 @@ const assigned: Record<number, readonly SavedPair[]> = {
 
 async function prepare(page: Page, options?: { readonly assignments?: Readonly<Record<number, readonly SavedPair[]>> }): Promise<void>
 {
-    await page.route("**/UTCLSDMAPI/api/Profile/Recent-Menus/Update", async (route) => route.fulfill({
+    await page.route("**/TESTAPI/api/Profile/Recent-Menus/Update", async (route) => route.fulfill({
         json: { tables: { Login_Menu_Recent_Update: [ { ReturnVal: 1, ReturnMessage: "Updated" } ] }, outputParameters: {} },
     }));
     await page.addInitScript(() => {
         localStorage.setItem("utclsdm.authentication.token", "role-view-test-token");
         sessionStorage.removeItem("utclsdm.authentication.first-login-password");
     });
-    await page.route("**/UTCLSDMAPI/api/Login/Session/Initialize", async (route) => route.fulfill({ json: { tables: {
+    await page.route("**/TESTAPI/api/Login/Session/Initialize", async (route) => route.fulfill({ json: { tables: {
         Login_Session_Details: [ { Login_Display_Name: "Tester", Login_Branch_Code: 4, Login_Password_Changed_At: "2026-10-01T00:00:00Z" } ],
         Login_Branch_List: [ { Branch_Code: 4, Branch_Name: "HQ", Tenant_Code: 1, Tenant_Name: "Company" } ],
     }, outputParameters: {} } }));
-    await page.route("**/UTCLSDMAPI/api/Login/Branch/Menu", async (route) => route.fulfill({ json: menus }));
-    await page.route("**/UTCLSDMAPI/api/Home/Initialize", async (route) => route.fulfill({ json: { tables: {
+    await page.route("**/TESTAPI/api/Login/Branch/Menu", async (route) => route.fulfill({ json: menus }));
+    await page.route("**/TESTAPI/api/Home/Initialize", async (route) => route.fulfill({ json: { tables: {
         Tenant_Master_Image: [ { Tenant_Name: "Branch brand", Tenant_Description: "Branch description" } ],
     }, outputParameters: {} } }));
-    await page.route("**/UTCLSDMAPI/api/Login/Brand/Settings", async (route) => route.fulfill({ json: { tables: { Brand_Settings: [ { Brand_Powered_By_Text: "CITL" } ] }, outputParameters: {} } }));
+    await page.route("**/TESTAPI/api/Login/Brand/Settings", async (route) => route.fulfill({ json: { tables: { Brand_Settings: [ { Brand_Powered_By_Text: "CITL" } ] }, outputParameters: {} } }));
     // Role selection now uses the common SQL-configured DataGrid rather than a separate picker/list.
     const roleGrid = (action: string): { code: string; rows: Record<string, unknown>[] } => {
         const suffix = action.slice(-2);
@@ -58,7 +58,7 @@ async function prepare(page: Page, options?: { readonly assignments?: Readonly<R
         }));
         return { code, rows };
     };
-    await page.route("**/UTCLSDMAPI/api/System/DataGrid/Initialize", async (route) => {
+    await page.route("**/TESTAPI/api/System/DataGrid/Initialize", async (route) => {
         const action = String((route.request().postDataJSON() as Record<string, unknown>).ActionQString ?? "");
         const { code, rows } = roleGrid(action);
         await route.fulfill({ json: { tables: { DataGrid_Initialize: [ {
@@ -72,17 +72,17 @@ async function prepare(page: Page, options?: { readonly assignments?: Readonly<R
             DataGrid_Columns_JSON: JSON.stringify(Object.keys(rows[0]).map((Field, index) => ({ Ordinal: index + 1, Field, SqlType: "varchar(60)" }))),
         } ] } } });
     });
-    await page.route("**/UTCLSDMAPI/api/System/DataGrid/Execute", async (route) => {
+    await page.route("**/TESTAPI/api/System/DataGrid/Execute", async (route) => {
         const action = String((route.request().postDataJSON() as Record<string, unknown>).ActionQString ?? "");
         const { code, rows } = roleGrid(action);
         await route.fulfill({ json: { tables: { DataGrid_Execute: [ {
             DataGrid_QString: code, DataGrid_Rows_JSON: JSON.stringify(rows), DataGrid_Row_Count: rows.length,
         } ] } } });
     });
-    await page.route("**/UTCLSDMAPI/api/Administration/Security/Users/Details?*", async (route) => route.fulfill({ json: { tables: {
+    await page.route("**/TESTAPI/api/Administration/Security/Users/Details?*", async (route) => route.fulfill({ json: { tables: {
         Role_Master: [ { Role_Code: 27, Role_Name: "Admin (HO)", Role_Description: "Existing role" }, { Role_Code: 28, Role_Name: "Viewer.", Role_Description: "Another role" } ],
     }, outputParameters: {} } }));
-    await page.route("**/UTCLSDMAPI/api/Administration/Security/Role/Details?*", async (route) => {
+    await page.route("**/TESTAPI/api/Administration/Security/Role/Details?*", async (route) => {
         const code = Number(new URL(route.request().url()).searchParams.get("QString1"));
         await route.fulfill({ json: { tables: {
             Role_Details: [ { Role_Code: code, Role_Name: code === 27 ? "Admin (HO)" : "Viewer.", Role_Description: "Scope / Branch", Role_Branch_Code: 4, Role_Is_Active: true } ],
@@ -168,7 +168,7 @@ test("Role grids and record forms share a card header with API actions", async (
 test("the configured edit action opens the grid and the shared editor for the selected role", async ({ page }) =>
 {
     await prepare(page);
-    await page.route("**/UTCLSDMAPI/api/Login/Branch/Menu", async (route) => route.fulfill({ json: { ...menus, tables: {
+    await page.route("**/TESTAPI/api/Login/Branch/Menu", async (route) => route.fulfill({ json: { ...menus, tables: {
         ...menus.tables,
         Login_Branch_Menus: menus.tables.Login_Branch_Menus.map((item) => item.Menu_Code === "710301"
             ? { ...item, Menu_Icon: "UnsupportedRoleIcon" } : item),
@@ -230,7 +230,7 @@ test("role checkbox changes submit one complete dynamic TVP mapping and show the
 {
     await prepare(page);
     let payload: Record<string, unknown> | null = null;
-    await page.route("**/UTCLSDMAPI/api/Administration/Security/Role/Save", async (route) => {
+    await page.route("**/TESTAPI/api/Administration/Security/Role/Save", async (route) => {
         payload = route.request().postDataJSON() as Record<string, unknown>;
         await route.fulfill({ json: { tables: { Role_Master: [ { ReturnVal: 1, ReturnType: "success", ReturnMessage: "Permissions saved.|Admin (HO)" } ] } } });
     });
@@ -259,11 +259,11 @@ test("QString1=0 creates a new role with blank fields, selected actions and one 
     let payload: Record<string, unknown> | null = null;
     let authorization: string | undefined;
     const saveResponse = Promise.withResolvers<void>();
-    await page.route("**/UTCLSDMAPI/api/Administration/Security/Role/Details?*", async (route) => {
+    await page.route("**/TESTAPI/api/Administration/Security/Role/Details?*", async (route) => {
         detailRequests++;
         await route.fulfill({ status: 500, json: { message: "Role details should not be fetched on new" } });
     });
-    await page.route("**/UTCLSDMAPI/api/Administration/Security/Role/Save", async (route) => {
+    await page.route("**/TESTAPI/api/Administration/Security/Role/Save", async (route) => {
         saveRequests++;
         payload = route.request().postDataJSON() as Record<string, unknown>;
         authorization = route.request().headers().authorization;
@@ -380,7 +380,7 @@ test("expanded permissions scroll inside the list and the footer scrolls with Ne
     const extraScreens = Array.from({ length: 28 }, (_, index) => ({
         ...menus.tables.Login_Branch_Menus[1], Menu_Code: `01${String(index + 2).padStart(2, "0")}`, Menu_Name: `Permission screen ${index + 1}`,
     }));
-    await page.route("**/UTCLSDMAPI/api/Login/Branch/Menu", async (route) => route.fulfill({ json: { tables: {
+    await page.route("**/TESTAPI/api/Login/Branch/Menu", async (route) => route.fulfill({ json: { tables: {
         Login_Branch_Menus: [ ...menus.tables.Login_Branch_Menus, ...extraScreens ],
         Login_Branch_Menus_Actions: [ ...menus.tables.Login_Branch_Menus_Actions, ...extraScreens.map((screen) => ({
             ...menus.tables.Login_Branch_Menus_Actions[1], Menu_Code: screen.Menu_Code,
@@ -415,7 +415,7 @@ test("expanded permissions scroll inside the list and the footer scrolls with Ne
 test("failed New Role Save preserves the draft and hides server details", async ({ page }) =>
 {
     await prepare(page);
-    await page.route("**/UTCLSDMAPI/api/Administration/Security/Role/Save", async (route) => route.fulfill({
+    await page.route("**/TESTAPI/api/Administration/Security/Role/Save", async (route) => route.fulfill({
         status: 500, json: { message: "SQL exception in Role_Master" },
     }));
     await page.goto("/UTCLSDM/Administration/Security/Roles?QString1=0");
@@ -452,7 +452,7 @@ test("editing just the role name retains every originally checked permission", a
 {
     await prepare(page);
     let payload: Record<string, unknown> | null = null;
-    await page.route("**/UTCLSDMAPI/api/Administration/Security/Role/Save", async (route) => {
+    await page.route("**/TESTAPI/api/Administration/Security/Role/Save", async (route) => {
         payload = route.request().postDataJSON() as Record<string, unknown>;
         await route.fulfill({ json: { tables: { Role_Master: [ { ReturnVal: 1, ReturnType: "success", ReturnMessage: "Updated." } ] } } });
     });
@@ -485,7 +485,7 @@ test("View remains read-only and Delete makes no unsupported backend write", asy
 {
     await prepare(page);
     let postCount = 0;
-    await page.route("**/UTCLSDMAPI/api/Administration/Security/Role/Save", async (route) => {
+    await page.route("**/TESTAPI/api/Administration/Security/Role/Save", async (route) => {
         postCount++;
         await route.fulfill({ status: 500 });
     });
@@ -508,7 +508,7 @@ test("an incomplete catalog cannot overwrite grants omitted from current user's 
 {
     await prepare(page, { assignments: { 27: [ { Role_Menu_Action_Menu_Code: "9999", Role_Menu_Action_Action_Code: "88" } ] } });
     let saves = 0;
-    await page.route("**/UTCLSDMAPI/api/Administration/Security/Role/Save", async (route) => {
+    await page.route("**/TESTAPI/api/Administration/Security/Role/Save", async (route) => {
         saves++;
         await route.fulfill({ status: 500 });
     });
@@ -521,7 +521,7 @@ test("an incomplete catalog cannot overwrite grants omitted from current user's 
 test("failed database save keeps the user's selection for correction", async ({ page }) =>
 {
     await prepare(page);
-    await page.route("**/UTCLSDMAPI/api/Administration/Security/Role/Save", async (route) => route.fulfill({
+    await page.route("**/TESTAPI/api/Administration/Security/Role/Save", async (route) => route.fulfill({
         json: { outputParameters: { ResultVal: -1, ResultType: "error", ResultMessage: "Change rejected.|No access" } },
     }));
     await page.goto("/UTCLSDM/Administration/Security/Roles?QString1=27");

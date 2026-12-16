@@ -73,21 +73,21 @@ async function prepare(page: Page, requests: string[], roleRows?: readonly Recor
         localStorage.setItem("utclsdm.authentication.token", "grid-test-token");
         sessionStorage.removeItem("utclsdm.authentication.first-login-password");
     });
-    await page.route("**/UTCLSDMAPI/api/Login/Session/Initialize", async (route) => route.fulfill({ json: { tables: {
+    await page.route("**/TESTAPI/api/Login/Session/Initialize", async (route) => route.fulfill({ json: { tables: {
         Login_Session_Details: [ { Login_Display_Name: "Grid Tester", Login_Branch_Code: 1, Login_Password_Changed_At: "2026-10-01T00:00:00Z" } ],
         Login_Branch_List: [ { Branch_Code: 1, Branch_Name: "STAR", Tenant_Code: 1, Tenant_Name: "STAR" } ],
     } } }));
-    await page.route("**/UTCLSDMAPI/api/Login/Branch/Menu", async (route) => route.fulfill({ json: gridMenus }));
-    await page.route("**/UTCLSDMAPI/api/Home/Initialize", async (route) => route.fulfill({ json: { tables: {}, outputParameters: {} } }));
-    await page.route("**/UTCLSDMAPI/api/Login/Brand/Settings", async (route) => route.fulfill({ json: { tables: { Brand_Settings: [] } } }));
-    await page.route("**/UTCLSDMAPI/api/Dropdown/Security/Role/Active?*", (route) => route.fulfill({ json: { tables: {
+    await page.route("**/TESTAPI/api/Login/Branch/Menu", async (route) => route.fulfill({ json: gridMenus }));
+    await page.route("**/TESTAPI/api/Home/Initialize", async (route) => route.fulfill({ json: { tables: {}, outputParameters: {} } }));
+    await page.route("**/TESTAPI/api/Login/Brand/Settings", async (route) => route.fulfill({ json: { tables: { Brand_Settings: [] } } }));
+    await page.route("**/TESTAPI/api/Dropdown/Security/Role/Active?*", (route) => route.fulfill({ json: { tables: {
         Role_Master_Dropdown: [ { Col1: 3, Col2: "User (STAR)", Col3: "General role" } ],
     } } }));
-    await page.route("**/UTCLSDMAPI/api/Administration/Security/Roles/MenuActionMatrix?*", (route) => route.fulfill({ json: { tables: {
+    await page.route("**/TESTAPI/api/Administration/Security/Roles/MenuActionMatrix?*", (route) => route.fulfill({ json: { tables: {
         Roles_Menu_Action_Matrix: [ { Menu_Code: "710303", Menu_Name: "Users", Menu_Is_Last_Level: true,
             Menu_Action_Code1: "04", Menu_Action_Name1: "View", Menu_Action_Allowed1: true } ],
     } } }));
-    await page.route("**/UTCLSDMAPI/api/System/DataGrid/Initialize", async (route) => {
+    await page.route("**/TESTAPI/api/System/DataGrid/Initialize", async (route) => {
         expect(route.request().method()).toBe("POST");
         expect(route.request().headers()["authorization"]).toBe("Bearer grid-test-token");
         const request = route.request().postDataJSON() as Record<string, unknown>;
@@ -118,7 +118,7 @@ async function prepare(page: Page, requests: string[], roleRows?: readonly Recor
             DataGrid_Columns_JSON: JSON.stringify(columns),
         } ] } } });
     });
-    await page.route("**/UTCLSDMAPI/api/System/DataGrid/Execute", async (route) => {
+    await page.route("**/TESTAPI/api/System/DataGrid/Execute", async (route) => {
         expect(route.request().headers()["authorization"]).toBe("Bearer grid-test-token");
         const request = route.request().postDataJSON() as Record<string, unknown>;
         expect(request.DropDown_Value).toBe(0);
@@ -137,7 +137,7 @@ async function prepare(page: Page, requests: string[], roleRows?: readonly Recor
             DataGrid_Row_Count: grid.rows.length,
         } ] } } });
     });
-    await page.route("**/UTCLSDMAPI/api/Administration/Security/Users/Details?*", async (route) => {
+    await page.route("**/TESTAPI/api/Administration/Security/Users/Details?*", async (route) => {
         const key = new URL(route.request().url()).searchParams.get("QString1");
         if (key === "2")
         {
@@ -156,7 +156,7 @@ async function prepare(page: Page, requests: string[], roleRows?: readonly Recor
             ] },
         } });
     });
-    await page.route("**/UTCLSDMAPI/api/Administration/Security/Role/Details?*", async (route) => {
+    await page.route("**/TESTAPI/api/Administration/Security/Role/Details?*", async (route) => {
         const code = Number(new URL(route.request().url()).searchParams.get("QString1"));
         requests.push("ROLE_DETAILS:" + code);
         await route.fulfill({ json: {
@@ -207,7 +207,7 @@ for (const [ menu, menuCode ] of [ [ "Roles", "710301" ], [ "Users", "710303" ] 
                 await expect(spinner).toContainText("Loading");
                 await spinner.evaluate((element, value) => element.setAttribute("data-observed", value), code);
 
-                const rows = page.waitForRequest("**/UTCLSDMAPI/api/System/DataGrid/Execute");
+                const rows = page.waitForRequest("**/TESTAPI/api/System/DataGrid/Execute");
                 initialize.resolve();
                 await rows;
                 await expect(spinner).toHaveCount(1);
@@ -235,7 +235,7 @@ for (const [ menu, menuCode ] of [ [ "Roles", "710301" ], [ "Users", "710303" ] 
 test("View-only Users cannot load the create or edit form", async ({ page }) =>
 {
     await prepare(page, []);
-    await page.route("**/UTCLSDMAPI/api/Login/Branch/Menu", (route) => route.fulfill({ json: { tables: {
+    await page.route("**/TESTAPI/api/Login/Branch/Menu", (route) => route.fulfill({ json: { tables: {
         ...gridMenus.tables,
         Login_Branch_Menus_Actions: gridMenus.tables.Login_Branch_Menus_Actions.filter((action) =>
             action.Menu_Code === "710303" && action.Action_Code === "04"),
@@ -265,7 +265,7 @@ test("Users previews a local photo under the IIS policy before upload", async ({
         await route.fulfill({ response, headers: { ...response.headers(), "content-security-policy": policy } });
     });
     let uploads = 0;
-    await page.route("**/UTCLSDMAPI/api/File/Image/Upload", (route) =>
+    await page.route("**/TESTAPI/api/File/Image/Upload", (route) =>
     {
         uploads += 1;
         return route.abort();
@@ -287,20 +287,20 @@ test("Users shares the card footer and saves validated details, role assignments
     const writes: Record<string, unknown>[] = [];
     const photoId = "767ca0fc-f55e-42f2-95a8-3efd3ce5e1a1";
     let persistedName = userDetails.Login_Display_Name;
-    await page.route("**/UTCLSDMAPI/api/Administration/Security/Users/Details?*", async (route) => {
+    await page.route("**/TESTAPI/api/Administration/Security/Users/Details?*", async (route) => {
         if (new URL(route.request().url()).searchParams.get("QString1") !== "2") return route.fallback();
         return route.fulfill({ json: { tables: {
             User_Master_Details: [ { ...userDetails, Login_Display_Name: persistedName } ],
             User_Branch_Role_Mapping: [ { Role_Code: 3 } ],
         } } });
     });
-    await page.route("**/UTCLSDMAPI/api/File/Image/Upload", async (route) => {
+    await page.route("**/TESTAPI/api/File/Image/Upload", async (route) => {
         calls.push("upload");
         expect(route.request().headers().authorization).toBe("Bearer grid-test-token");
         expect(route.request().headers()["content-type"]).toContain("multipart/form-data");
         await route.fulfill({ json: { tables: { File_Upload: [ { File_GUID: photoId } ] } } });
     });
-    await page.route("**/UTCLSDMAPI/api/Administration/Security/Users/Save", async (route) => {
+    await page.route("**/TESTAPI/api/Administration/Security/Users/Save", async (route) => {
         expect(route.request().headers().authorization).toBe("Bearer grid-test-token");
         const payload = route.request().postDataJSON() as Record<string, unknown>;
         writes.push(payload);
@@ -491,7 +491,7 @@ test("User, Password Reset and manager-configured menus use both generic endpoin
     const requests: string[] = [];
     await prepare(page, requests);
     const roleNames = [ "User (STAR)", "Accountant", "Inventory User", "Manager", "Operations Manager" ];
-    await page.route("**/UTCLSDMAPI/api/Dropdown/Security/Role/Active?*", (route) => route.fulfill({ json: { tables: {
+    await page.route("**/TESTAPI/api/Dropdown/Security/Role/Active?*", (route) => route.fulfill({ json: { tables: {
         Role_Master_Dropdown: roleNames.map((name, index) => ({ Col1: index + 3, Col2: name, Col3: `${name} access` })),
     } } }));
     await page.goto("/UTCLSDM/menu/710303");
@@ -569,7 +569,7 @@ test("Grid server failures show a safe message without SQL details", async ({ pa
 {
     const requests: string[] = [];
     await prepare(page, requests);
-    await page.route("**/UTCLSDMAPI/api/System/DataGrid/Initialize", (route) => route.fulfill({
+    await page.route("**/TESTAPI/api/System/DataGrid/Initialize", (route) => route.fulfill({
         status: 500, json: { error: "SQL Server internal table and connection details" },
     }));
     await page.goto("/UTCLSDM/DataGrid?QString=010901-04");

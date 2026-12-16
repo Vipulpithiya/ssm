@@ -12,13 +12,13 @@ async function prepareAccount(page: Page): Promise<void>
         localStorage.setItem("utclsdm.authentication.token", "account-test-token");
         sessionStorage.removeItem("utclsdm.authentication.first-login-password");
     });
-    await page.route("**/UTCLSDMAPI/api/Login/Session/Initialize", async (route) => route.fulfill({ json: {
+    await page.route("**/TESTAPI/api/Login/Session/Initialize", async (route) => route.fulfill({ json: {
         outputParameters: {}, tables: {
             Login_Session_Details: [ { Login_Display_Name: "Test User", Login_Branch_Code: 1, Login_EMP_Code: "EMP001", Login_Password_Changed_At: "2026-09-10T10:00:00Z" } ],
             Login_Branch_List: [ { Branch_Code: 1, Branch_Name: "Main", Tenant_Code: 2, Tenant_Name: "Tenant" } ],
         },
     } }));
-    await page.route("**/UTCLSDMAPI/api/Login/Branch/Menu", async (route) => route.fulfill({ json: {
+    await page.route("**/TESTAPI/api/Login/Branch/Menu", async (route) => route.fulfill({ json: {
         outputParameters: {}, tables: {
             Login_Branch_Menus: [
                 { Menu_Code: "01", Menu_Name: "Masters", Menu_Parent_Code: null, Menu_Is_Last_Level: false, Menu_Sort_Order: "1" },
@@ -31,9 +31,9 @@ async function prepareAccount(page: Page): Promise<void>
             ],
         },
     } }));
-    await page.route("**/UTCLSDMAPI/api/Login/Brand/Settings", async (route) => route.fulfill({ json: { tables: { Brand_Settings: [ { Brand_Powered_By_Text: "CITL" } ] }, outputParameters: {} } }));
-    await page.route("**/UTCLSDMAPI/api/Home/Initialize", async (route) => route.fulfill({ json: { tables: { Home_Page_User: [ { Login_Display_Name: "Test User" } ], Home_Page_Favorite_Menus: [] }, outputParameters: {} } }));
-    await page.route("**/UTCLSDMAPI/api/Home/Activity", async (route) => route.fulfill({ json: { tables: { Home_Previous_Login: [], Home_Recent_Menus: [] }, outputParameters: {} } }));
+    await page.route("**/TESTAPI/api/Login/Brand/Settings", async (route) => route.fulfill({ json: { tables: { Brand_Settings: [ { Brand_Powered_By_Text: "CITL" } ] }, outputParameters: {} } }));
+    await page.route("**/TESTAPI/api/Home/Initialize", async (route) => route.fulfill({ json: { tables: { Home_Page_User: [ { Login_Display_Name: "Test User" } ], Home_Page_Favorite_Menus: [] }, outputParameters: {} } }));
+    await page.route("**/TESTAPI/api/Home/Activity", async (route) => route.fulfill({ json: { tables: { Home_Previous_Login: [], Home_Recent_Menus: [] }, outputParameters: {} } }));
 }
 
 test("Profile loads existing values, keeps the API picture, rejects failed business saves and refreshes on success", async ({ page }) =>
@@ -41,8 +41,8 @@ test("Profile loads existing values, keeps the API picture, rejects failed busin
     await prepareAccount(page);
     let saved = { ...profile };
     let saveCalls = 0;
-    await page.route("**/UTCLSDMAPI/api/Profile/Details", async (route) => route.fulfill({ json: { tables: { Profile_Details: [ saved ] }, outputParameters: {} } }));
-    await page.route("**/UTCLSDMAPI/api/Profile/Update", async (route) =>
+    await page.route("**/TESTAPI/api/Profile/Details", async (route) => route.fulfill({ json: { tables: { Profile_Details: [ saved ] }, outputParameters: {} } }));
+    await page.route("**/TESTAPI/api/Profile/Update", async (route) =>
     {
         saveCalls += 1;
         const posted = route.request().postDataJSON();
@@ -84,16 +84,16 @@ test("Profile image upload sends file metadata then saves the Profile", async ({
     let lastPayload: Record<string, unknown> | null = null;
     let uploadCount = 0;
     const fileId = "12345678-1234-1234-1234-123456789abc";
-    await page.route("**/UTCLSDMAPI/api/Profile/Details", async (route) => route.fulfill({
+    await page.route("**/TESTAPI/api/Profile/Details", async (route) => route.fulfill({
         json: { tables: { Profile_Details: [ saved ] }, outputParameters: {} },
     }));
-    await page.route("**/UTCLSDMAPI/api/Profile/Update", async (route) =>
+    await page.route("**/TESTAPI/api/Profile/Update", async (route) =>
     {
         lastPayload = route.request().postDataJSON() as Record<string, unknown>;
         saved = { ...saved, ...lastPayload };
         await route.fulfill({ json: { tables: { Profile_Update: [ { ReturnVal: 1, ReturnMessage: "Photo saved." } ] } } });
     });
-    await page.route("**/UTCLSDMAPI/api/File/Image/Upload", async (route) => {
+    await page.route("**/TESTAPI/api/File/Image/Upload", async (route) => {
         uploadCount++;
         expect(route.request().method()).toBe("POST");
         expect(route.request().headers()["authorization"]).toBe("Bearer account-test-token");
@@ -103,7 +103,7 @@ test("Profile image upload sends file metadata then saves the Profile", async ({
             File_Extension: "png", File_Content_Type: "image/png", File_Size: 200,
         } ] } } });
     });
-    await page.route("**/UTCLSDMAPI/api/File/View/**", async (route) => {
+    await page.route("**/TESTAPI/api/File/View/**", async (route) => {
         await route.fulfill({ status: 200, contentType: "image/png", body: Buffer.from(
             "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScL7nQAAAABJRU5ErkJggg==", "base64") });
     });
@@ -163,8 +163,8 @@ test("Favorite Menus saves ordered authorized codes and shows the server's respo
     await prepareAccount(page);
     let favoriteCodes = [ { Login_Favorite_Menu_Code: "010101", Login_Favorite_Sort_Order: 1, Menu_Name: "UOM" } ];
     let submitted: unknown = null;
-    await page.route("**/UTCLSDMAPI/api/Profile/Favorite-Menus", async (route) => route.fulfill({ json: { tables: { Favorite_Menus: favoriteCodes }, outputParameters: {} } }));
-    await page.route("**/UTCLSDMAPI/api/Profile/Favorite-Menus/Update", async (route) =>
+    await page.route("**/TESTAPI/api/Profile/Favorite-Menus", async (route) => route.fulfill({ json: { tables: { Favorite_Menus: favoriteCodes }, outputParameters: {} } }));
+    await page.route("**/TESTAPI/api/Profile/Favorite-Menus/Update", async (route) =>
     {
         submitted = route.request().postDataJSON();
         favoriteCodes = (submitted as { Login_Favorite_Menu: typeof favoriteCodes }).Login_Favorite_Menu;
@@ -188,7 +188,7 @@ test("Favorite Menus saves ordered authorized codes and shows the server's respo
 test("Login Activity shows read-only API history and filters without writes", async ({ page }) =>
 {
     await prepareAccount(page);
-    await page.route("**/UTCLSDMAPI/api/Profile/Login-Activity", async (route) => route.fulfill({ json: { tables: { Login_Activity: [
+    await page.route("**/TESTAPI/api/Profile/Login-Activity", async (route) => route.fulfill({ json: { tables: { Login_Activity: [
         { Login_At: "2026-10-09T10:00:00+05:30", Login_IP: "203.0.113.10", Login_Device: "Chrome on Windows", Login_Location: "Office", Login_Accuracy: 5 },
         { Login_At: "2026-10-08T11:00:00+05:30", Login_IP: "203.0.113.11", Login_Device: "Safari", Login_Location: "Home" },
     ] }, outputParameters: {} } }));

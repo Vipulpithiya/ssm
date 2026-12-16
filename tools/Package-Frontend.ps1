@@ -15,17 +15,17 @@ if(-not $indexHtml.Contains('<title>UTCLSDM</title>') -or -not $indexHtml.Contai
 $items=@(Get-ChildItem -LiteralPath $sourceRoot -Recurse -Force)
 if($items | Where-Object {$_.Attributes -band [IO.FileAttributes]::ReparsePoint}){throw 'Linked build files are not allowed.'}
 $files=@($items | Where-Object {-not $_.PSIsContainer} | Sort-Object FullName)
-$usesUtclApi=$false
+$usesTestApi=$false
 $manifestFiles=@(foreach($file in $files){
     $relative=$file.FullName.Substring($sourceRoot.Length+1).Replace('\','/')
     if($relative -match '(?i)(^|/)\.env(?:\.|$)|\.(sql|ps1|pfx|pem|exe|dll)$'){throw 'Non-frontend or private file found in build output.'}
     if($file.Extension -eq '.js'){
         $javascript=[IO.File]::ReadAllText($file.FullName)
-        if($javascript.Contains('/UTCLSDMAPI')){$usesUtclApi=$true}
+        if($javascript.Contains('/TESTAPI')){$usesTestApi=$true}
     }
     [pscustomobject]@{Path=$relative;SHA256=(Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash}
 })
-if(-not $usesUtclApi){throw 'The compiled frontend does not use /UTCLSDMAPI.'}
+if(-not $usesTestApi){throw 'The compiled frontend does not use /TESTAPI.'}
 if(Test-Path -LiteralPath $outputRoot){throw 'Package output must be a new directory.'}
 New-Item -ItemType Directory -Path $outputRoot | Out-Null
 Add-Type -AssemblyName System.IO.Compression.FileSystem

@@ -13,8 +13,8 @@ test("live UTCLSDMAPI Login initializes session/menu and signs out without refre
     await page.getByRole("textbox", { name: "User name, email, or mobile number" }).fill(user!);
     await page.getByLabel("Password", { exact: true }).fill(password!);
 
-    const sessionResponse = page.waitForResponse((response) => response.url().includes("/UTCLSDMAPI/api/Login/Session/Initialize") && response.status() === 200);
-    const menuResponse = page.waitForResponse((response) => response.url().includes("/UTCLSDMAPI/api/Login/Branch/Menu") && response.status() === 200);
+    const sessionResponse = page.waitForResponse((response) => response.url().includes("/TESTAPI/api/Login/Session/Initialize") && response.status() === 200);
+    const menuResponse = page.waitForResponse((response) => response.url().includes("/TESTAPI/api/Login/Branch/Menu") && response.status() === 200);
     await page.getByRole("button", { name: "Sign in" }).click();
 
     await Promise.all([ sessionResponse, menuResponse ]);

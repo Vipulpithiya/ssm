@@ -13,7 +13,7 @@ type ThemeRippleWindow = Window & { themeRippleCaptures: ThemeRippleCapture[] };
 
 async function openLogin(page: Page): Promise<void>
 {
-    await page.route("**/UTCLSDMAPI/**", (route) => route.fulfill({ json: { outputParameters: {}, tables: {} } }));
+    await page.route("**/TESTAPI/**", (route) => route.fulfill({ json: { outputParameters: {}, tables: {} } }));
     await page.addInitScript(() =>
     {
         const captures = (window as ThemeRippleWindow).themeRippleCaptures = [];

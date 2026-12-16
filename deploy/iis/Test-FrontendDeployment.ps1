@@ -27,7 +27,7 @@ function New-Fixture {
     Set-Content -LiteralPath (Join-Path $root 'site/licenses/vendor.lic') -Value 'existing license bytes'
     Set-Content -LiteralPath (Join-Path $root 'site/stale.txt') -Value 'must disappear'
     Set-Content -LiteralPath (Join-Path $root 'build/index.html') -Value '<!doctype html><title>UTCLSDM</title><script src="/UTCLSDM/assets/new.js"></script>'
-    Set-Content -LiteralPath (Join-Path $root 'build/assets/new.js') -Value 'const api="/UTCLSDMAPI";'
+    Set-Content -LiteralPath (Join-Path $root 'build/assets/new.js') -Value 'const api="/TESTAPI";'
     Set-Content -LiteralPath (Join-Path $root 'build/web.config') -Value 'DO NOT REPLACE SERVER CONFIG'
     & $package -Source (Join-Path $root 'build') -OutputDirectory (Join-Path $root ('releases/'+$release)) -ReleaseId $release | Out-Null
     return $root

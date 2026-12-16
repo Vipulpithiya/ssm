@@ -7,8 +7,8 @@ This repository builds **only UTCLSDM**. There is no SSM build mode.
 ## URLs
 
 - App: `https://www.citl.co.in/UTCLSDM/`
-- API: `https://www.citl.co.in/UTCLSDMAPI`
-- Swagger: `https://www.citl.co.in/UTCLSDMAPI/swagger/index.html`
+- API: `https://www.citl.co.in/TESTAPI`
+- Swagger: `https://www.citl.co.in/TESTAPI/swagger/index.html`
 
 ## Build and test
 
@@ -21,8 +21,8 @@ npm run test:e2e
 ```
 
 `npm run build` emits the production app at `/UTCLSDM/`, using the
-same-origin API at `/UTCLSDMAPI`. Development and local preview proxy
-`/UTCLSDMAPI` to `https://www.citl.co.in`.
+same-origin API at `/TESTAPI`. Development and local preview proxy
+`/TESTAPI` to `https://www.citl.co.in`.
 
 Use `npm run dev` for local development. Keep local configuration and credentials outside Git.
 
@@ -59,6 +59,6 @@ deployment must not stop or restart that pool. See
 `docs/utclsdm-build.md` and `deploy/iis/Deploy-Frontend.ps1`.
 
 The backend's supported routes are determined by
-`https://www.citl.co.in/UTCLSDMAPI/swagger/index.html`; a frontend
+`https://www.citl.co.in/TESTAPI/swagger/index.html`; a frontend
 build does not guarantee that all legacy screen endpoints exist in the
 UTCLSDM backend.

@@ -74,7 +74,7 @@ export default defineConfig(({ mode }) => ({
     },
     server: {
         proxy: {
-            "/UTCLSDMAPI": {
+            "/TESTAPI": {
                 changeOrigin: true,
                 secure: true,
                 target: "https://www.citl.co.in",
@@ -83,7 +83,7 @@ export default defineConfig(({ mode }) => ({
     },
     preview: {
         proxy: {
-            "/UTCLSDMAPI": {
+            "/TESTAPI": {
                 changeOrigin: true,
                 secure: true,
                 target: "https://www.citl.co.in",
