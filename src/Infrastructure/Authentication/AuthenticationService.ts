@@ -166,16 +166,15 @@ function unwrapBranchSwitchResponse(value: BranchSwitchApiResponse): BranchSwitc
 function mapSessionResponse(response: SessionResponse): AuthenticationSession
 {
     const details = response.tables.Login_Session_Details?.[0];
-    if (details?.Login_Branch_Code === null || details?.Login_Branch_Code === undefined || !details.Login_Display_Name)
+    if (!details?.Login_Display_Name)
     {
         throw new AuthenticationError("The authenticated session returned by UTCLSDMAPI is incomplete.");
     }
 
+    // Session/Initialize returns only Branch_Code and Branch_Name; tenant columns are optional.
     const branches = (response.tables.Login_Branch_List ?? []).flatMap((branch) =>
     {
-        if (branch.Branch_Code === null || branch.Branch_Code === undefined
-            || branch.Tenant_Code === null || branch.Tenant_Code === undefined
-            || !branch.Branch_Name || !branch.Tenant_Name)
+        if (branch.Branch_Code === null || branch.Branch_Code === undefined || !branch.Branch_Name)
         {
             return [];
         }
@@ -183,13 +182,20 @@ function mapSessionResponse(response: SessionResponse): AuthenticationSession
         return [ {
             branchCode: branch.Branch_Code,
             branchName: branch.Branch_Name,
-            tenantCode: branch.Tenant_Code,
-            tenantName: branch.Tenant_Name,
+            tenantCode: branch.Tenant_Code ?? null,
+            tenantName: nullableText(branch.Tenant_Name),
         } ];
     });
 
+    // Login_Branch_Code is nullable; fall back to the first available branch.
+    const branchCode = details.Login_Branch_Code ?? branches[0]?.branchCode;
+    if (branchCode === undefined)
+    {
+        throw new AuthenticationError("The authenticated session returned by UTCLSDMAPI is incomplete.");
+    }
+
     return {
-        branchCode: details.Login_Branch_Code,
+        branchCode,
         branches,
         displayName: details.Login_Display_Name,
         employeeCode: nullableText(details.Login_EMP_Code),

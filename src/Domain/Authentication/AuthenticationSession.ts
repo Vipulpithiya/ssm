@@ -3,8 +3,10 @@ export interface AuthenticationBranch
 {
     readonly branchCode: number;
     readonly branchName: string;
-    readonly tenantCode: number;
-    readonly tenantName: string;
+    /** Null when Session/Initialize does not return Tenant_Code. */
+    readonly tenantCode: number | null;
+    /** Null when Session/Initialize does not return Tenant_Name. */
+    readonly tenantName: string | null;
 }
 
 /** Safe session data returned by Login/Session/Initialize. */

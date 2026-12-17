@@ -60,7 +60,7 @@ export function ApplicationHeader(props: ApplicationHeaderProps): React.JSX.Elem
         label: (
             <span className="application-header__dropdown-copy">
                 <strong>{branch.branchName}</strong>
-                <small>{branch.tenantName}</small>
+                {branch.tenantName ? <small>{branch.tenantName}</small> : null}
             </span>
         ),
         "aria-current": branch.branchCode === props.currentBranchCode ? ("true" as const) : undefined,
