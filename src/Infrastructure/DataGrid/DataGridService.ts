@@ -20,18 +20,16 @@ interface ExecuteRow
     readonly DataGrid_Row_Count?: number;
 }
 
-interface InitializeEnvelope
+interface GridEnvelope<TRow>
 {
-    readonly tables?: {
-        readonly DataGrid_Initialize?: readonly GridMetadataRow[];
-    };
+    readonly tables?: Readonly<Record<string, readonly TRow[] | undefined>>;
 }
 
-interface ExecuteEnvelope
+/** The API names the table after its procedure. */
+function firstRow<TRow>(envelope: GridEnvelope<TRow>, name: string): TRow | undefined
 {
-    readonly tables?: {
-        readonly DataGrid_Execute?: readonly ExecuteRow[];
-    };
+    const tables = envelope.tables;
+    return (tables?.[`sp_${name}`] ?? tables?.[name])?.[0];
 }
 
 interface ColumnMetadata
@@ -116,12 +114,12 @@ export const dataGridService = {
     async initialize(menuQString: string, signal?: AbortSignal): Promise<DataGridInitialization>
     {
         resolveDataGridCode(menuQString);
-        const response = await apiClient.post<InitializeEnvelope>("/api/System/DataGrid/Initialize", {
+        const response = await apiClient.post<GridEnvelope<GridMetadataRow>>("/api/System/DataGrid/Initialize", {
             ActionQString: menuQString,
             DropDown_Value: -1,
             Button_Click: -1,
         }, { signal });
-        const result = response.data.tables?.DataGrid_Initialize?.[0];
+        const result = firstRow(response.data, "DataGrid_Initialize");
         if (!result) throw new Error("The DataGrid initialization result was not returned by UTCLSDMAPI.");
 
         const settings = parseGridSettings(result.DataGrid_Settings_JSON);
@@ -153,12 +151,12 @@ export const dataGridService = {
         const code = initialization.configuration.code;
         if (!isDataGridCodeForAction(menuQString, code))
             throw new Error("The Grid selection does not match its initialization.");
-        const response = await apiClient.post<ExecuteEnvelope>("/api/System/DataGrid/Execute", {
+        const response = await apiClient.post<GridEnvelope<ExecuteRow>>("/api/System/DataGrid/Execute", {
             ActionQString: menuQString,
             DropDown_Value: initialization.dropDownValue,
             Button_Click: initialization.buttonClick,
         }, { signal });
-        const result = response.data.tables?.DataGrid_Execute?.[0];
+        const result = firstRow(response.data, "DataGrid_Execute");
         if (!result) throw new Error("The DataGrid execution result was not returned by UTCLSDMAPI.");
         if (result.DataGrid_QString !== code)
             throw new Error("The requested DataGrid rows were not returned by UTCLSDMAPI.");

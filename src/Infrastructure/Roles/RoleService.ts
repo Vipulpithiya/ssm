@@ -71,8 +71,15 @@ export const roleService = {
     {
         try
         {
-            const response = await apiClient.post("/api/Administration/Security/Role/Save", payload);
-            return getProfileMutationResult(response.data, "Role_Master");
+            // Save uses tt_Menu_Action_Codes column names; Role/Details keeps the prefixed names.
+            const response = await apiClient.post("/api/Administration/Security/Role/Save", {
+                ...payload,
+                Role_Menu_Action_Mapping: payload.Role_Menu_Action_Mapping.map((row) => ({
+                    Menu_Code: row.Role_Menu_Action_Menu_Code,
+                    Action_Code: row.Role_Menu_Action_Action_Code,
+                })),
+            });
+            return getProfileMutationResult(response.data, "sp_Role_Master");
         }
         catch (error)
         {

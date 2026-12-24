@@ -119,7 +119,7 @@ export const userService = {
         try
         {
             const response = await apiClient.post(USER_ENDPOINTS.save, payload);
-            return getProfileMutationResult(response.data, "Login_Master");
+            return getProfileMutationResult(response.data, "sp_Login_Master");
         }
         catch (error)
         {

@@ -307,7 +307,7 @@ test("Users shares the card footer and saves validated details, role assignments
         calls.push("save");
         if (writes.length === 1) return route.fulfill({ status: 500, json: { message: "SQL server exception in private procedure" } });
         if (payload.Login_ID === 2) persistedName = String(payload.Login_Display_Name);
-        await route.fulfill({ json: { tables: { Login_Master: [ { ReturnVal: 1, ReturnType: "success", ReturnMessage: "User saved." } ] } } });
+        await route.fulfill({ json: { tables: { sp_Login_Master: [ { ReturnVal: 1, ReturnType: "success", ReturnMessage: "User saved." } ] } } });
     });
 
     await page.goto("/UTCLSDM/menu/710303");
@@ -342,7 +342,7 @@ test("Users shares the card footer and saves validated details, role assignments
     expect(writes[1]).toEqual({
         Login_ID: 0, Login_Display_Name: "Sample User", Login_User_Name: "sample.user", Login_Email: "sample@example.invalid",
         Login_Mobile_No: "1234567890", Login_Profile_Pic: photoId, Login_EMP_Code: "", Login_Is_Active: true,
-        Login_Branch_Is_Admin: false, Login_Branch_Role_Mapping: [ { Login_Branch_Role_Role_Code: 3 } ], SuppressResultSet: false,
+        Login_Branch_Is_Admin: false, Login_Branch_Role_Mapping: [ { Role_Code: 3 } ],
     });
     await dialog.getByRole("button", { name: "OK" }).click();
     await expect(displayName).toHaveValue("");
@@ -359,8 +359,8 @@ test("Users shares the card footer and saves validated details, role assignments
     await displayName.fill("Updated User");
     await footer.getByRole("button", { name: "Update", exact: true }).click();
     await expect(dialog).toContainText("User saved.");
-    expect(writes[2]).toMatchObject({ Login_ID: 2, Login_Display_Name: "Updated User", SuppressResultSet: false,
-        Login_Branch_Role_Mapping: [ { Login_Branch_Role_Role_Code: 3 } ] });
+    expect(writes[2]).toMatchObject({ Login_ID: 2, Login_Display_Name: "Updated User",
+        Login_Branch_Role_Mapping: [ { Role_Code: 3 } ] });
     await dialog.getByRole("button", { name: "OK" }).click();
     await expect(displayName).toHaveValue("Updated User");
     await expect(footer.getByRole("status")).toHaveText("Saved");

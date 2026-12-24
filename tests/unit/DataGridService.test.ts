@@ -6,7 +6,7 @@ import { dataGridService } from "@/Infrastructure/DataGrid/DataGridService";
 
 function initialize(code: string, fields: readonly string[], overrides: Record<string, unknown> = {}): void
 {
-    mocked.post.mockResolvedValueOnce({ data: { tables: { DataGrid_Initialize: [ {
+    mocked.post.mockResolvedValueOnce({ data: { tables: { sp_DataGrid_Initialize: [ {
         DataGrid_QString: code,
         DataGrid_Settings_JSON: JSON.stringify({ DataGrid_QString: code, DataGrid_Page_Heading: "Roles", DataGrid_Edit_Route: "Administration/Security/Roles" }),
         DataGrid_DropDowns_JSON: JSON.stringify([ { DataGrid_DropDown_Value: 0, DataGrid_DropDown_Text: "All" } ]),
@@ -20,7 +20,7 @@ function initialize(code: string, fields: readonly string[], overrides: Record<s
 
 function execute(code: string, rows: readonly Record<string, unknown>[], overrides: Record<string, unknown> = {}): void
 {
-    mocked.post.mockResolvedValueOnce({ data: { tables: { DataGrid_Execute: [ {
+    mocked.post.mockResolvedValueOnce({ data: { tables: { sp_DataGrid_Execute: [ {
         DataGrid_QString: code,
         DataGrid_Rows_JSON: JSON.stringify(rows),
         DataGrid_Row_Count: rows.length,

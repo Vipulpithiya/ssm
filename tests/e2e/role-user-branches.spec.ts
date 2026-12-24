@@ -81,7 +81,7 @@ async function fixture(context: BrowserContext, persona: Persona, branch: number
         {
             writes.push({ token: bearer, body: request.postDataJSON() });
             if (saveStatus !== 200) return route.fulfill({ status: saveStatus, json: { message: "SQL procedure database internal failure" } });
-            return respond({ Role_Master: [ { ReturnVal: 1, ReturnType: "S", ReturnMessage: `Saved for branch ${activeBranch}.` } ] });
+            return respond({ sp_Role_Master: [ { ReturnVal: 1, ReturnType: "S", ReturnMessage: `Saved for branch ${activeBranch}.` } ] });
         }
         return route.fulfill({ status: 403, json: { error: "Endpoint not allowed in isolated regression." } });
     });
@@ -102,7 +102,7 @@ for (const branch of [ 4, 5 ])
         await expect(page.getByRole("dialog", { name: `Saved for branch ${branch}.`, exact: true })).toBeVisible();
         expect(writes).toEqual([ { token: token("admin", branch), body: {
             Role_Code: 0, Role_Name: `Created branch ${branch}`, Role_Description: "", Role_Is_Active: true,
-            Role_Menu_Action_Mapping: [ { Role_Menu_Action_Menu_Code: "0101", Role_Menu_Action_Action_Code: "04" } ],
+            Role_Menu_Action_Mapping: [ { Menu_Code: "0101", Action_Code: "04" } ],
         } } ]);
     });
 
@@ -125,7 +125,7 @@ for (const branch of [ 4, 5 ])
         await expect(page.getByRole("dialog", { name: `Saved for branch ${branch}.`, exact: true })).toBeVisible();
         expect(writes[0]?.token).toBe(token("editor", branch));
         expect(writes[0]?.body).toMatchObject({ Role_Code: branch * 10 + 7, Role_Name: `Edited branch ${branch}`,
-            Role_Menu_Action_Mapping: [ { Role_Menu_Action_Menu_Code: "0101", Role_Menu_Action_Action_Code: "04" } ] });
+            Role_Menu_Action_Mapping: [ { Menu_Code: "0101", Action_Code: "04" } ] });
     });
 }
 
@@ -235,7 +235,7 @@ test("a late Save response cannot restore the previous user's token or show its 
     const pending = new Promise<void>(resolve => { started = resolve; });
     await context.route("**/TESTAPI/api/Administration/Security/Role/Save", async route => {
         finish = () => route.fulfill({ headers: { "x-renewed-token": token("admin", 4) }, json: {
-            tables: { Role_Master: [ { ReturnVal: 1, ReturnType: "S", ReturnMessage: "Old user's Save completed" } ] }, outputParameters: {},
+            tables: { sp_Role_Master: [ { ReturnVal: 1, ReturnType: "S", ReturnMessage: "Old user's Save completed" } ] }, outputParameters: {},
         } });
         started();
     });

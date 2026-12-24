@@ -202,9 +202,15 @@ export const profileService = {
     {
         try
         {
-            const result = await apiClient.post<ApiEnvelope<{ readonly Login_Menu_Favorite_Update?: readonly ApiResultRow[] }>>(
-                "/api/Profile/Favorite-Menus/Update", { Login_Favorite_Menu: items });
-            return getProfileMutationResult(result.data, "Login_Menu_Favorite_Update");
+            // API contract: { Favorite_Menus: [ { Menu_Code, Sort_Order } ] }
+            const result = await apiClient.post<ApiEnvelope<{ readonly sp_Login_Favorite_Menus_Update?: readonly ApiResultRow[] }>>(
+                "/api/Profile/Favorite-Menus/Update", {
+                    Favorite_Menus: items.map((item) => ({
+                        Menu_Code: item.Login_Favorite_Menu_Code,
+                        Sort_Order: item.Login_Favorite_Sort_Order,
+                    })),
+                });
+            return getProfileMutationResult(result.data, "sp_Login_Favorite_Menus_Update");
         }
         catch (error)
         {

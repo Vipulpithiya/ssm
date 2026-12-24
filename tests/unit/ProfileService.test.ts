@@ -80,7 +80,7 @@ describe("existing UTCLSDMAPI account contracts", () =>
         const rows = [ { Login_Favorite_Menu_Code: "B", Login_Favorite_Sort_Order: 1 } ];
         requests.post.mockResolvedValueOnce({ data: { outputParameters: { ResultVal: 1, ResultMessage: "Favorites saved." } } });
         await expect(profileService.updateFavorites(rows)).resolves.toEqual({ message: "Favorites saved.", severity: "success" });
-        expect(requests.post).toHaveBeenLastCalledWith("/api/Profile/Favorite-Menus/Update", { Login_Favorite_Menu: rows });
+        expect(requests.post).toHaveBeenLastCalledWith("/api/Profile/Favorite-Menus/Update", { Favorite_Menus: [ { Menu_Code: "B", Sort_Order: 1 } ] });
     });
 
     it("reads the full login history from Profile rather than Home activity", async () =>

@@ -22,10 +22,10 @@ export interface UserDetailsResult
     readonly roleCodes: readonly number[];
 }
 
-/** One TVP row of `Login_Branch_Role_Mapping_Type1`. */
+/** One TVP row of `tt_Role_Codes`. */
 export interface UserRoleMappingRow
 {
-    readonly Login_Branch_Role_Role_Code: number;
+    readonly Role_Code: number;
 }
 
 /** Request body of POST /api/Administration/Security/Users/Save (710307). */
@@ -41,7 +41,6 @@ export interface UserSavePayload
     readonly Login_Is_Active: boolean;
     readonly Login_Branch_Is_Admin: boolean;
     readonly Login_Branch_Role_Mapping: readonly UserRoleMappingRow[];
-    readonly SuppressResultSet: boolean;
 }
 
 /** Row of GET /api/Dropdown/Security/Role/Active (730101): Col1 = Role_Code, Col2 = role name, Col3 = description. */
@@ -154,8 +153,7 @@ export function buildUserSavePayload(values: UserFormValues): UserSavePayload
         // A Branch Admin has full access, so no role mapping is sent for them.
         Login_Branch_Role_Mapping: values.isBranchAdmin
             ? []
-            : [ ...new Set(values.selectedRoleCodes) ].map((code) => ({ Login_Branch_Role_Role_Code: code })),
-        SuppressResultSet: false,
+            : [ ...new Set(values.selectedRoleCodes) ].map((code) => ({ Role_Code: code })),
     };
 }
 

@@ -41,7 +41,7 @@ In either mode, **every action returned by the current menu catalog** gets a che
   "Role_Description": "Existing description",
   "Role_Is_Active": true,
   "Role_Menu_Action_Mapping": [
-    { "Role_Menu_Action_Menu_Code": "010101", "Role_Menu_Action_Action_Code": "01" }
+    { "Menu_Code": "010101", "Action_Code": "01" }
   ]
 }
 ```

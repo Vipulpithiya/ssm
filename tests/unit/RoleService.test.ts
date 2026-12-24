@@ -43,9 +43,12 @@ describe("read-only role permissions UTCLSDMAPI contracts", () =>
     {
         const payload = { Role_Code: 27, Role_Name: "Admin (HO)", Role_Description: "Scope / Branch", Role_Is_Active: true,
             Role_Menu_Action_Mapping: [ { Role_Menu_Action_Menu_Code: "0101", Role_Menu_Action_Action_Code: "07" } ] };
-        requests.post.mockResolvedValueOnce({ data: { tables: { Role_Master: [ { ReturnVal: 1, ReturnType: "success", ReturnMessage: "Updated.|Admin (HO)" } ] } } });
+        requests.post.mockResolvedValueOnce({ data: { tables: { sp_Role_Master: [ { ReturnVal: 1, ReturnType: "success", ReturnMessage: "Updated.|Admin (HO)" } ] } } });
         await expect(roleService.savePermissions(payload)).resolves.toEqual({ severity: "success", message: "Updated.|Admin (HO)" });
-        expect(requests.post).toHaveBeenCalledWith("/api/Administration/Security/Role/Save", payload);
+        expect(requests.post).toHaveBeenCalledWith("/api/Administration/Security/Role/Save", {
+            Role_Code: 27, Role_Name: "Admin (HO)", Role_Description: "Scope / Branch", Role_Is_Active: true,
+            Role_Menu_Action_Mapping: [ { Menu_Code: "0101", Action_Code: "07" } ],
+        });
     });
 
     it("rejects SQL business failures even when HTTP returns 200", async () =>

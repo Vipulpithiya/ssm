@@ -232,7 +232,7 @@ test("role checkbox changes submit one complete dynamic TVP mapping and show the
     let payload: Record<string, unknown> | null = null;
     await page.route("**/TESTAPI/api/Administration/Security/Role/Save", async (route) => {
         payload = route.request().postDataJSON() as Record<string, unknown>;
-        await route.fulfill({ json: { tables: { Role_Master: [ { ReturnVal: 1, ReturnType: "success", ReturnMessage: "Permissions saved.|Admin (HO)" } ] } } });
+        await route.fulfill({ json: { tables: { sp_Role_Master: [ { ReturnVal: 1, ReturnType: "success", ReturnMessage: "Permissions saved.|Admin (HO)" } ] } } });
     });
     await page.goto("/UTCLSDM/Administration/Security/Roles?QString1=27");
     const viewer = page.getByRole("region", { name: "Role action permissions" });
@@ -247,7 +247,7 @@ test("role checkbox changes submit one complete dynamic TVP mapping and show the
     await expect(page.getByRole("dialog").locator("strong.operation-dialog__value")).toHaveText("Admin (HO)");
     expect(payload).toMatchObject({
         Role_Code: 27, Role_Name: "Updated (HO).", Role_Description: "Changed / Scope.", Role_Is_Active: false,
-        Role_Menu_Action_Mapping: [ { Role_Menu_Action_Menu_Code: "0101", Role_Menu_Action_Action_Code: "07" } ],
+        Role_Menu_Action_Mapping: [ { Menu_Code: "0101", Action_Code: "07" } ],
     });
 });
 
@@ -268,7 +268,7 @@ test("QString1=0 creates a new role with blank fields, selected actions and one 
         payload = route.request().postDataJSON() as Record<string, unknown>;
         authorization = route.request().headers().authorization;
         await saveResponse.promise;
-        await route.fulfill({ json: { tables: { Role_Master: [ { ReturnVal: 1, ReturnType: "success", ReturnMessage: "Role created.|New role." } ] } } });
+        await route.fulfill({ json: { tables: { sp_Role_Master: [ { ReturnVal: 1, ReturnType: "success", ReturnMessage: "Role created.|New role." } ] } } });
     });
     await page.goto("/UTCLSDM/Administration/Security/Roles?QString1=0");
     const card = page.locator(".screen-page--card.screen-page--role-form");
@@ -358,8 +358,8 @@ test("QString1=0 creates a new role with blank fields, selected actions and one 
     expect(payload).toEqual({
         Role_Code: 0, Role_Name: "New role.", Role_Description: "Example / Test.", Role_Is_Active: false,
         Role_Menu_Action_Mapping: [
-            { Role_Menu_Action_Menu_Code: "0101", Role_Menu_Action_Action_Code: "XY" },
-            { Role_Menu_Action_Menu_Code: "0101", Role_Menu_Action_Action_Code: "07" },
+            { Menu_Code: "0101", Action_Code: "XY" },
+            { Menu_Code: "0101", Action_Code: "07" },
         ],
     });
     await page.getByRole("dialog").getByRole("button", { name: "OK" }).click();
@@ -454,7 +454,7 @@ test("editing just the role name retains every originally checked permission", a
     let payload: Record<string, unknown> | null = null;
     await page.route("**/TESTAPI/api/Administration/Security/Role/Save", async (route) => {
         payload = route.request().postDataJSON() as Record<string, unknown>;
-        await route.fulfill({ json: { tables: { Role_Master: [ { ReturnVal: 1, ReturnType: "success", ReturnMessage: "Updated." } ] } } });
+        await route.fulfill({ json: { tables: { sp_Role_Master: [ { ReturnVal: 1, ReturnType: "success", ReturnMessage: "Updated." } ] } } });
     });
     await page.goto("/UTCLSDM/Administration/Security/Roles?QString1=27");
     const form = page.getByRole("region", { name: "Role action permissions" });
@@ -462,7 +462,7 @@ test("editing just the role name retains every originally checked permission", a
     await page.getByRole("button", { name: "Save permissions" }).click();
     await expect(page.getByRole("dialog", { name: "Updated.", exact: true })).toBeVisible();
     expect(payload).toMatchObject({ Role_Code: 27, Role_Name: "Renamed Role.", Role_Description: "Scope / Branch",
-        Role_Is_Active: true, Role_Menu_Action_Mapping: [ { Role_Menu_Action_Menu_Code: "0101", Role_Menu_Action_Action_Code: "XY" } ] });
+        Role_Is_Active: true, Role_Menu_Action_Mapping: [ { Menu_Code: "0101", Action_Code: "XY" } ] });
 });
 
 test("the Edit action returns to the grid and Reset restores original grants", async ({ page }) =>
