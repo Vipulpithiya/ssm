@@ -1,4 +1,7 @@
+import { CameraOutlined, DeleteOutlined, EyeOutlined } from "@ant-design/icons";
+import { Image } from "antd";
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
+import { Button } from "@/Presentation/ModelComponents/Button/Button";
 import { getProfilePictureUrl, validateProfilePictureFile } from "@/Presentation/Utils/ProfileImage";
 
 interface ProfilePhotoPickerProps
@@ -12,16 +15,7 @@ interface ProfilePhotoPickerProps
     readonly registerReset: (reset: () => void) => void;
 }
 
-function CameraIcon(): React.JSX.Element
-{
-    return (
-        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z" />
-            <path d="M9 2 7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9Zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5Z" />
-        </svg>
-    );
-}
-
+/** Shows the profile picture with only the actions to upload, view and remove it. */
 export function ProfilePhotoPicker({
     value,
     displayName,
@@ -35,7 +29,9 @@ export function ProfilePhotoPicker({
     const picker = useRef<HTMLInputElement>(null);
     const [ error, setError ] = useState<string | null>(null);
     const [ failedSrc, setFailedSrc ] = useState<string | null>(null);
+    const [ viewing, setViewing ] = useState(false);
     const preview = localPreview ?? getProfilePictureUrl(value);
+    const hasPicture = preview !== null && preview !== failedSrc;
 
     const reset = useCallback((): void =>
     {
@@ -68,52 +64,40 @@ export function ProfilePhotoPicker({
 
     return (
         <div className="account-profile-picker">
-            <div className="account-profile-picker__avatar-wrapper">
-                {preview && preview !== failedSrc ? (
-                    <img
-                        className="account-profile-picker__avatar"
-                        alt="Profile preview"
-                        src={preview}
-                        onError={(): void => setFailedSrc(preview)}
-                    />
-                ) : (
-                    <span className="account-profile-picker__avatar account-profile-picker__avatar--placeholder" aria-hidden="true">
-                        {displayName.trim().charAt(0).toUpperCase() || "?"}
-                    </span>
-                )}
-                <input
-                    ref={picker}
-                    className="account-profile-picker__file-input"
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp"
-                    aria-label="Choose profile picture"
-                    disabled={disabled}
-                    onChange={select}
+            {hasPicture ? (
+                <Image
+                    rootClassName="account-profile-picker__frame"
+                    className="account-profile-picker__avatar"
+                    alt="Profile preview"
+                    src={preview}
+                    preview={{ open: viewing, onOpenChange: setViewing }}
+                    onError={(): void => setFailedSrc(preview)}
                 />
-                <button
-                    type="button"
-                    className="account-profile-picker__camera-btn"
-                    title="Upload photo"
-                    aria-label="Upload photo"
-                    disabled={disabled}
-                    onClick={(): void => picker.current?.click()}
-                >
-                    <CameraIcon />
-                </button>
+            ) : (
+                <span className="account-profile-picker__avatar account-profile-picker__avatar--placeholder" aria-hidden="true">
+                    {displayName.trim().charAt(0).toUpperCase() || "?"}
+                </span>
+            )}
+            <input
+                ref={picker}
+                className="account-profile-picker__file-input"
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                aria-label="Choose profile picture"
+                tabIndex={-1}
+                disabled={disabled}
+                onChange={select}
+            />
+            <div className="account-profile-picker__actions">
+                <Button variant="outlined" icon={<CameraOutlined aria-hidden="true" />} disabled={disabled}
+                    onClick={(): void => picker.current?.click()}>
+                    {hasPicture ? "Change photo" : "Upload photo"}
+                </Button>
+                {hasPicture ? <Button variant="outlined" color="secondary" ariaLabel="View photo" icon={<EyeOutlined aria-hidden="true" />}
+                    onClick={(): void => setViewing(true)}>View</Button> : null}
+                {value || localPreview ? <Button variant="text" color="error" ariaLabel="Remove photo" title="Remove photo"
+                    icon={<DeleteOutlined aria-hidden="true" />} disabled={disabled} onClick={onRemove} /> : null}
             </div>
-            <span className="account-profile-picker__subtext">
-                {"JPG, PNG (Max 2 MB)"}
-            </span>
-            {value || localPreview ? (
-                <button
-                    type="button"
-                    className="account-profile-picker__remove-btn"
-                    disabled={disabled}
-                    onClick={onRemove}
-                >
-                    {"Remove photo"}
-                </button>
-            ) : null}
             {error ? <span className="account-profile-picker__error" role="alert">{error}</span> : null}
         </div>
     );

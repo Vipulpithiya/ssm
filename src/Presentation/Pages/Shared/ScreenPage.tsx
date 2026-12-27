@@ -1,4 +1,5 @@
 import { useLocation, useNavigate } from "react-router-dom";
+import { dataGridRecordContext } from "@/Application/Navigation/DataGridRecordRoute";
 import { findMenuActionRouteMatch, getMenuActionNavigationTarget, resolveMenuActionRoute } from "@/Application/Navigation/Index";
 import { getDefaultMenuAction, isAuthorizedMenuAction, type MenuAction, type MenuNode } from "@/Domain/Navigation/Index";
 import { renderDatabaseIcon } from "@/Presentation/ModelComponents/DatabaseIcon/DatabaseIcon";
@@ -81,10 +82,16 @@ export function ScreenPage({ description, menu, className, children, activeActio
         navigate(`/menu/${encodeURIComponent(menu.code)}?__action404=${encodeURIComponent(action.code)}`);
     };
 
+    // Only a record opened from this menu's grid has a grid to return to.
+    const context = dataGridRecordContext(location.state);
+    const record = context?.menuCode === menu.code ? context : null;
+    const gridAction = menu.actions.find((action) => action.code === record?.actionCode);
+
     return <ScreenPageFrame actions={menu.actions} className={className}
             activeActionCode={activeCode}
             heading={heading ?? <ScreenHeading title={title.title} subtitle={title.subtitle} icon={renderDatabaseIcon(menu.icon, activeAction?.icon)} />}
-            onAction={handleAction}>
+            onAction={handleAction}
+            onBack={record && gridAction ? () => handleAction(gridAction) : undefined}>
         {children === undefined
             ? <ScreenBody notFound={showNotFound} description={menu.description ?? description} action={displayedAction} />
             : children}

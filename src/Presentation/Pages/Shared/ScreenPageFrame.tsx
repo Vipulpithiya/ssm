@@ -13,14 +13,15 @@ export interface ScreenPageFrameProps
     /** Optional screen title rendered in the toolbar's left space. */
     readonly heading?: ReactNode;
     readonly onAction: (action: MenuAction) => void;
+    readonly onBack?: () => void;
 }
 
 /** One full-width menu toolbar band and content frame for every leaf-menu page. */
-export function ScreenPageFrame({ actions, activeActionCode = null, children, className, heading, onAction }: ScreenPageFrameProps): React.JSX.Element
+export function ScreenPageFrame({ actions, activeActionCode = null, children, className, heading, onAction, onBack }: ScreenPageFrameProps): React.JSX.Element
 {
     return <section className={[ "screen-page screen-page--card", className ].filter(Boolean).join(" ")}>
         {actions.length > 0
-            ? <Toolbar actions={actions} activeActionCode={activeActionCode} heading={heading} onAction={onAction} />
+            ? <Toolbar actions={actions} activeActionCode={activeActionCode} heading={heading} onAction={onAction} onBack={onBack} />
             : <Message severity="warning">No actions are authorized for this screen.</Message>}
         <div className="screen-page__body">{children}</div>
     </section>;

@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { mobileText, requiredText } from "@/Domain/Validation/CommonRules";
 import { getSessionQueryKey } from "@/Application/Authentication/AuthenticationQueryKeys";
-import { ReloadOutlined as RefreshIcon, SaveOutlined as SaveIcon, UserOutlined as UserIcon } from "@ant-design/icons";
+import { PictureOutlined as PictureIcon, ReloadOutlined as RefreshIcon, SaveOutlined as SaveIcon, UserOutlined as UserIcon } from "@ant-design/icons";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { useAuthentication } from "@/Application/Authentication/Index";
 import type { AuthenticationSession } from "@/Domain/Authentication/Index";
@@ -73,37 +73,6 @@ function savedFileMetadata(details: ProfileDetails): ProfileSavePayload["existin
         File_Size: typeof details.File_Size === "number" ? Math.round(details.File_Size) : 0,
         File_Path: details.File_Path || "-",
     };
-}
-
-function ProfileSummary({ details, children }: {
-    readonly details: ProfileDetails;
-    readonly children: React.ReactNode;
-}): React.JSX.Element
-{
-    return <aside className="account-profile-summary">
-        <div className="account-profile-summary__cover" aria-hidden="true" />
-        <div className="account-profile-card__avatar-section">
-            {children}
-        </div>
-        <div className="account-profile-summary__identity">
-            <h3>{details.Login_Display_Name || details.Login_User_Name}</h3>
-            <span>{`@${details.Login_User_Name}`}</span>
-        </div>
-        <dl className="account-profile-summary__list">
-            <div>
-                <dt>{"Employee Code"}</dt>
-                <dd>{details.Login_EMP_Code || "—"}</dd>
-            </div>
-            <div>
-                <dt>{"Email"}</dt>
-                <dd title={details.Login_Email}>{details.Login_Email || "—"}</dd>
-            </div>
-            <div>
-                <dt>{"Mobile"}</dt>
-                <dd>{details.Login_Mobile_No || "—"}</dd>
-            </div>
-        </dl>
-    </aside>;
 }
 
 function ProfileEditor({ details, pending, onSave }: ProfileEditorProps): React.JSX.Element
@@ -182,7 +151,11 @@ function ProfileEditor({ details, pending, onSave }: ProfileEditorProps): React.
     return (
         <form className="account-profile-card__form" noValidate onSubmit={submit}>
             <div className="account-profile-layout">
-                <ProfileSummary details={details}>
+                <section className="account-profile-card account-page__surface" aria-labelledby="profile-picture-title">
+                    <div className="account-profile-card__header">
+                        <PictureIcon className="account-profile-card__header-icon" />
+                        <h2 id="profile-picture-title" className="account-profile-card__header-title">{"Profile Picture"}</h2>
+                    </div>
                     <ProfilePhotoPicker
                         value={currentPhotoValue}
                         displayName={details.Login_Display_Name}
@@ -192,7 +165,7 @@ function ProfileEditor({ details, pending, onSave }: ProfileEditorProps): React.
                         onRemove={() => clearLocalPhoto(true)}
                         registerReset={registerPhotoReset}
                     />
-                </ProfileSummary>
+                </section>
 
                 {/* Edit card */}
                 <section className="account-profile-card account-page__surface">
@@ -264,11 +237,11 @@ function ProfileEditor({ details, pending, onSave }: ProfileEditorProps): React.
                         <Button
                             type="submit"
                             variant="filled"
-                            icon={<SaveIcon />}
+                            icon={<SaveIcon aria-hidden="true" />}
                             disabled={!changed}
                             isLoading={pending}
                         >
-                            {"Update Profile"}
+                            {"Update"}
                         </Button>
                     </div>
                 </section>

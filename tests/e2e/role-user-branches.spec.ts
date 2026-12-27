@@ -1,4 +1,5 @@
 import { expect, test, type BrowserContext } from "@playwright/test";
+import { showBranchSwitcher } from "./branchSwitcher";
 
 type Persona = "admin" | "editor" | "viewer" | "deleter";
 const logins = { admin: 1, editor: 2, viewer: 3, deleter: 4 };
@@ -12,6 +13,7 @@ const editTemplate = "Admin/Role/RoleMaster?QString1=Key";
 
 async function fixture(context: BrowserContext, persona: Persona, branch: number, saveStatus = 200)
 {
+    await showBranchSwitcher(context);
     const writes: Array<{ token: string; body: Record<string, unknown> }> = [];
     const reads: string[] = [];
     // Every API request is intercepted, including failures and writes: no test can mutate UTCLSDMAPI.
@@ -98,7 +100,7 @@ for (const branch of [ 4, 5 ])
         const form = page.getByRole("region", { name: "Role action permissions" });
         await form.getByRole("textbox", { name: "Role name" }).fill(`Created branch ${branch}`);
         await form.getByRole("checkbox", { name: "Read product", exact: true }).check();
-        await form.getByRole("button", { name: "Save role", exact: true }).click();
+        await form.getByRole("button", { name: "Save", exact: true }).click();
         await expect(page.getByRole("dialog", { name: `Saved for branch ${branch}.`, exact: true })).toBeVisible();
         expect(writes).toEqual([ { token: token("admin", branch), body: {
             Role_Code: 0, Role_Name: `Created branch ${branch}`, Role_Description: "", Role_Is_Active: true,
@@ -118,10 +120,10 @@ for (const branch of [ 4, 5 ])
         await page.reload();
         await expect(form.getByRole("textbox", { name: "Role name" })).toHaveValue(`Role branch ${branch}`);
         await form.getByRole("textbox", { name: "Role name" }).fill(" ");
-        await form.getByRole("button", { name: "Save permissions" }).click();
+        await form.getByRole("button", { name: "Update", exact: true }).click();
         expect(writes).toHaveLength(0);
         await form.getByRole("textbox", { name: "Role name" }).fill(`Edited branch ${branch}`);
-        await form.getByRole("button", { name: "Save permissions" }).click();
+        await form.getByRole("button", { name: "Update", exact: true }).click();
         await expect(page.getByRole("dialog", { name: `Saved for branch ${branch}.`, exact: true })).toBeVisible();
         expect(writes[0]?.token).toBe(token("editor", branch));
         expect(writes[0]?.body).toMatchObject({ Role_Code: branch * 10 + 7, Role_Name: `Edited branch ${branch}`,
@@ -169,7 +171,7 @@ test("Save failures keep entered values and hide internal server details", async
     const { writes } = await fixture(context, "admin", 5, 500);
     await page.goto("/UTCLSDM/menu/710301");
     await page.getByRole("textbox", { name: "Role name" }).fill("Preserve this value");
-    await page.getByRole("button", { name: "Save role", exact: true }).click();
+    await page.getByRole("button", { name: "Save", exact: true }).click();
     const dialog = page.getByRole("dialog", { name: "Could not update role permissions.", exact: true });
     await expect(dialog).toBeVisible();
     await expect(dialog).not.toContainText(/SQL|procedure|database|internal/iu);
@@ -241,7 +243,7 @@ test("a late Save response cannot restore the previous user's token or show its 
     });
     await page.goto("/UTCLSDM/menu/710301");
     await page.getByRole("textbox", { name: "Role name" }).fill("Old user draft");
-    await page.getByRole("button", { name: "Save role", exact: true }).click();
+    await page.getByRole("button", { name: "Save", exact: true }).click();
     await pending;
     await context.route("**/UTCLSDM/storage-fixture", route => route.fulfill({contentType: "text/html", body: "<p>Storage fixture</p>"}));
     const other = await context.newPage();
@@ -285,7 +287,7 @@ for (const phase of [ "profile-save", "photo-upload" ] as const)
             name: "portrait.png", mimeType: "image/png", buffer: Buffer.from(
                 "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScL7nQAAAABJRU5ErkJggg==", "base64"),
         });
-        await page.getByRole("button", {name: "Update Profile"}).click();
+        await page.getByRole("button", {name: "Update", exact: true }).click();
         await pending;
         await context.route("**/UTCLSDM/storage-fixture", route => route.fulfill({contentType: "text/html", body: "<p>Storage fixture</p>"}));
         const other = await context.newPage();

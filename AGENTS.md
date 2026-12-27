@@ -17,7 +17,7 @@
 
 ## UI rules
 
-- Apply the Aditya Birla Group crimson palette through Ant Design theme tokens and the shared `--app-*` tokens.
+- Apply the orange brand palette (`#ff6b2a`) through Ant Design theme tokens and the shared `--app-*` tokens.
 - Use visible labels alongside the stock Ant Design input appearance.
 - Use the shared Platform authentication shell and stock Ant Design inputs and buttons on Login. Keep shared feature control wrappers for validation and behavior.
 - Custom component names must stay generic. Use names such as `TextBox`, `PasswordBox`, `Button`, `CheckBox`, `DropDown`, `Dialog`, `DataGrid`, and `NavigationMenu`; do not prefix component names with `SSM` or `Ssm`.

@@ -181,10 +181,10 @@ test("anonymous Login is immediately interactive, validates locally and has no p
     });
     expect(fieldGap).toBeCloseTo(24);
     const signIn = page.getByRole("button", { name: "Sign in" });
-    await expect(signIn).toHaveCSS("background-color", "rgb(171, 38, 56)");
+    await expect(signIn).toHaveCSS("background-color", "rgb(255, 107, 42)");
     await expect(signIn).toHaveCSS("color", "rgb(255, 255, 255)");
     await signIn.hover();
-    await expect(signIn).toHaveCSS("background-color", "rgb(182, 51, 71)");
+    await expect(signIn).toHaveCSS("background-color", "rgb(255, 139, 82)");
     await expect(signIn).toHaveCSS("color", "rgb(255, 255, 255)");
 
     const geometry = await page.evaluate(() => ({
@@ -222,11 +222,11 @@ test("theme choice persists across reload", async ({ page }) =>
     await page.getByRole("button", { name: "Switch to dark theme" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     const signIn = page.getByRole("button", { name: "Sign in" });
-    await expect(signIn).toHaveCSS("background-color", "rgb(208, 109, 126)");
-    await expect(signIn).toHaveCSS("color", "rgb(33, 17, 21)");
+    await expect(signIn).toHaveCSS("background-color", "rgb(220, 94, 39)");
+    await expect(signIn).toHaveCSS("color", "rgb(255, 255, 255)");
     await signIn.hover();
-    await expect(signIn).toHaveCSS("background-color", "rgb(215, 118, 134)");
-    await expect(signIn).toHaveCSS("color", "rgb(33, 17, 21)");
+    await expect(signIn).toHaveCSS("background-color", "rgb(232, 127, 76)");
+    await expect(signIn).toHaveCSS("color", "rgb(255, 255, 255)");
     await page.reload();
     await expect(page.getByRole("button", { name: "Switch to light theme" })).toBeVisible();
 });

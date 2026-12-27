@@ -60,7 +60,7 @@ test("Profile loads existing values, keeps the API picture, rejects failed busin
     const name = page.getByRole("textbox", { name: /Display Name/iu });
     await expect(name).toHaveValue("Test User");
     await name.fill("Updated User");
-    await page.getByRole("button", { name: "Update Profile" }).click();
+    await page.getByRole("button", { name: "Update", exact: true }).click();
     const failure = page.getByRole("dialog", { name: "Email already exists.", exact: true });
     await expect(failure).toBeVisible();
     await expect(failure.locator("strong.operation-dialog__value")).toHaveText("test@example.org");
@@ -68,7 +68,7 @@ test("Profile loads existing values, keeps the API picture, rejects failed busin
     await expect(page.locator(".account-page__surface").getByText("Email already exists.")).toHaveCount(0);
     await failure.getByRole("button", { name: "OK" }).click();
     await expect(name).toHaveValue("Updated User");
-    await page.getByRole("button", { name: "Update Profile" }).click();
+    await page.getByRole("button", { name: "Update", exact: true }).click();
     const success = page.getByRole("dialog", { name: "Profile updated by API.", exact: true });
     await expect(success).toBeVisible();
     await expect(success.locator("strong.operation-dialog__value")).toHaveText("USR001");
@@ -111,13 +111,15 @@ test("Profile image upload sends file metadata then saves the Profile", async ({
     await page.goto("/UTCLSDM/profile");
     await expect(page.getByRole("button", { name: "Upload photo" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Use image URL" })).toHaveCount(0);
-    await expect(page.getByText(/PNG, JPEG or WebP, up to 2 MB/u)).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Update Profile" })).toBeDisabled();
+    await expect(page.getByText(/Max 2 MB|up to 2 MB/u)).toHaveCount(0);
+    const pictureCard = page.getByRole("region", { name: "Profile Picture" });
+    await expect(pictureCard.locator("button")).toHaveText([ "Upload photo" ]);
+    await expect(page.getByRole("button", { name: "Update", exact: true })).toBeDisabled();
     const fileInput = page.getByLabel("Choose profile picture");
 
     await fileInput.setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("not an image") });
     await expect(page.getByRole("alert").getByText("Choose a PNG, JPEG or WebP image.")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Update Profile" })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Update", exact: true })).toBeDisabled();
 
     const pngUrl = await page.evaluate(() =>
     {
@@ -139,8 +141,8 @@ test("Profile image upload sends file metadata then saves the Profile", async ({
         buffer: Buffer.from(pngUrl.split(",")[1]!, "base64"),
     });
     await expect(page.getByRole("img", { name: "Profile preview" })).toHaveAttribute("src", /^blob:/u);
-    await expect(page.getByRole("button", { name: "Update Profile" })).toBeEnabled();
-    await page.getByRole("button", { name: "Update Profile" }).click();
+    await expect(page.getByRole("button", { name: "Update", exact: true })).toBeEnabled();
+    await page.getByRole("button", { name: "Update", exact: true }).click();
     const success = page.getByRole("dialog", { name: "Photo saved.", exact: true });
     await expect(success).toBeVisible();
     await success.getByRole("button", { name: "OK" }).click();
@@ -151,6 +153,14 @@ test("Profile image upload sends file metadata then saves the Profile", async ({
         File_Extension: "png", File_Content_Type: "image/png" });
     expect(lastPayload).not.toHaveProperty("Login_Profile_Pic");
     await expect(page.getByRole("img", { name: "Profile preview" })).toBeVisible();
+
+    if (process.env.PROFILE_PREVIEW === "1") await page.screenshot({ path: "test-results/profile-preview.png" });
+    await pictureCard.getByRole("button", { name: "View photo" }).click();
+    const viewer = page.locator(".ant-image-preview");
+    await expect(viewer.getByRole("img", { name: "Profile preview" })).toBeVisible();
+    await expect(viewer).toHaveCSS("border-radius", "0px");
+    await page.keyboard.press("Escape");
+    await expect(viewer).toBeHidden();
 
     await page.getByRole("button", { name: "Remove photo" }).click();
     await expect(page.getByRole("img", { name: "Profile preview" })).toHaveCount(0);
@@ -174,7 +184,7 @@ test("Favorite Menus saves ordered authorized codes and shows the server's respo
     await expect(page.getByRole("heading", { name: "Favorite Menus" })).toBeVisible();
     await page.getByRole("checkbox", { name: "Brand" }).check();
     await page.getByRole("button", { name: "Move Brand up" }).click();
-    await page.getByRole("button", { name: "Save favorites" }).click();
+    await page.getByRole("button", { name: "Update", exact: true }).click();
     const success = page.getByRole("dialog", { name: "Favorites saved by API.", exact: true });
     await expect(success).toBeVisible();
     await expect(success.locator("strong.operation-dialog__value")).toHaveText("010111");

@@ -2,7 +2,7 @@
 
 ## Ant Design
 
-Use Aditya Birla Group crimson and neutral surfaces. Use the shared Ant Design and `--app-*` tokens for readable actions and interaction states in both themes.
+Use the orange brand color (`#ff6b2a`) and neutral surfaces. Use the shared Ant Design and `--app-*` tokens for readable actions and interaction states in both themes.
 
 ## Input labels
 
@@ -26,6 +26,10 @@ The custom component layer owns:
 ## Form density
 
 SSM is an operational business application. Forms should be compact enough for regular data entry while retaining consistent spacing and accessible touch/focus targets.
+
+## Record forms
+
+A record opened from its grid shows, in order: the toolbar with the form title and Back, the fields, and the `FormFooter` with Save/Update, Reset and the form status. `ScreenPage` adds Back. Do not show a record number, created-by or modified-by strip on the form.
 
 ## Responsive behavior
 

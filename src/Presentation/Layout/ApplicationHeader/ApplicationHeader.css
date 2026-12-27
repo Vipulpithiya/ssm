@@ -47,6 +47,8 @@
 }
 
 .application-header__content .application-header__branch-trigger {
+    /* Hidden on every screen size; remove this line to show the branch switcher again. */
+    display: none;
     width: clamp(136px, 24vw, 300px);
     flex: 0 1 auto;
 }
@@ -140,8 +142,6 @@
         padding-inline: 8px;
     }
 
-    .application-header__title,
-    .application-header__spacer,
     .application-header__branch-trigger > .application-header__branch-icon {
         display: none;
     }

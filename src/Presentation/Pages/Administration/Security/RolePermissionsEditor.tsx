@@ -292,7 +292,7 @@ export function RolePermissionsEditor(props: Props): React.JSX.Element
                     disabled={blocked || editor.busy} onExpand={toggleExpanded} onSelect={editor.select} />
             </div>
         </div>
-        {!readOnly && <FormFooter status={editor.status} saveLabel={editor.isNew ? "Save role" : "Save permissions"}
+        {!readOnly && <FormFooter status={editor.status} saveLabel={editor.isNew ? "Save" : "Update"}
             resetLabel={editor.created ? "Create another" : "Reset"} saveDisabled={!editor.canSave} resetDisabled={editor.saving || !editor.canReset}
             onSave={() => editor.save(nameId, descriptionId)} onReset={editor.reset} />}
     </section>;

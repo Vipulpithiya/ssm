@@ -407,102 +407,6 @@
     align-items: start;
 }
 
-.account-profile-card__avatar-section {
-    display: flex;
-    justify-content: center;
-}
-
-.account-profile-picker {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-}
-
-.account-profile-picker__avatar-wrapper {
-    position: relative;
-    width: 130px;
-    height: 130px;
-}
-
-.account-profile-picker__avatar {
-    width: 130px;
-    height: 130px;
-    border-radius: 50%;
-    object-fit: cover;
-    display: block;
-    border: 1px solid var(--app-border-color);
-    background: var(--app-surface-subtle);
-}
-
-.account-profile-picker__avatar--placeholder {
-    display: grid;
-    place-items: center;
-    font-size: 50px;
-    font-weight: 600;
-    color: var(--app-primary);
-    background: color-mix(in srgb, var(--app-primary) 14%, var(--app-surface));
-}
-
-.account-profile-picker__file-input {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    opacity: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-}
-
-.account-profile-picker__camera-btn {
-    position: absolute;
-    bottom: 4px;
-    right: 4px;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    border: 3px solid var(--app-surface);
-    background: var(--app-primary);
-    color: var(--app-on-primary);
-    display: grid;
-    place-items: center;
-    cursor: pointer;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
-    transition: transform 140ms ease, background-color 140ms ease;
-    padding: 0;
-}
-
-.account-profile-picker__camera-btn:hover:not(:disabled) {
-    transform: scale(1.08);
-}
-
-.account-profile-picker__camera-btn:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
-
-.account-profile-picker__subtext {
-    font-size: 12px;
-    color: var(--app-text-muted);
-    text-align: center;
-}
-
-.account-profile-picker__remove-btn {
-    font-size: 11px;
-    color: var(--app-error);
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    text-decoration: underline;
-    padding: 2px 4px;
-}
-
-.account-profile-picker__error {
-    font-size: 12px;
-    color: var(--app-error);
-    text-align: center;
-    max-width: 180px;
-}
-
 .account-profile-card__fields-section {
     display: flex;
     flex-direction: column;
@@ -856,27 +760,8 @@
         padding: 14px 10px;
     }
 
-    .account-profile-picker__avatar-wrapper {
-        width: 110px;
-        height: 110px;
-    }
+}
 
-    .account-profile-picker__avatar {
-        width: 110px;
-        height: 110px;
-    }
-
-    .account-profile-picker__avatar--placeholder {
-        font-size: 42px;
-    }
-
-                                                                                                                                .account-profile-picker__camera-btn {
-                                                                                                                                    width: 32px;
-                                                                                                                                    height: 32px;
-                                                                                                                                    bottom: 2px;
-                                                                                                                                    right: 2px;
-                                                                                                                                }
-                                                                                                                                }
 /* ==========================================================================
    Profile page (AdminLTE profile layout: box-profile card + edit card)
    ========================================================================== */
@@ -898,129 +783,11 @@
     gap: 16px;
 }
 
-/* ---- Left: profile summary card ---- */
-.account-profile-summary {
-    position: relative;
-    overflow: hidden;
-    border-top: 3px solid var(--erp-primary);
-    border-radius: 10px;
-    background: var(--app-surface);
-    box-shadow: var(--app-card-shadow);
-}
-
-.account-profile-summary__cover {
-    height: 92px;
-    background:
-        radial-gradient(circle at 85% 15%, rgb(255 255 255 / 16%) 0, transparent 42%),
-        linear-gradient(120deg, var(--erp-brand-1), var(--erp-brand-2) 65%, #0a5fb4);
-}
-
-.account-page--profile .account-profile-card__avatar-section {
-    display: flex;
-    justify-content: center;
-    margin-top: -62px;
-    padding: 0 16px;
-}
-
-.account-page--profile .account-profile-picker__avatar-wrapper,
-.account-page--profile .account-profile-picker__avatar {
-    width: 116px;
-    height: 116px;
-}
-
-.account-page--profile .account-profile-picker__avatar {
-    border: 4px solid var(--app-surface);
-    box-shadow: 0 6px 18px rgb(15 23 42 / 18%);
-}
-
-.account-page--profile .account-profile-picker__avatar--placeholder {
-    color: #fff;
-    background: linear-gradient(140deg, var(--erp-brand-1), var(--erp-brand-2));
-    font-size: 44px;
-}
-
-.account-page--profile .account-profile-picker__camera-btn {
-    right: 2px;
-    bottom: 4px;
-    width: 34px;
-    height: 34px;
-    color: #fff;
-    background: var(--erp-primary);
-}
-
-.account-profile-summary__identity {
-    display: grid;
-    justify-items: center;
-    gap: 2px;
-    padding: 10px 16px 4px;
-    text-align: center;
-}
-
-.account-profile-summary__identity h3 {
-    max-width: 100%;
-    margin: 0;
-    overflow: hidden;
-    color: var(--app-text);
-    font-size: 18px;
-    font-weight: 700;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.account-profile-summary__identity span {
-    color: var(--app-text-muted);
-    font-size: 13px;
-}
-
-/* AdminLTE list-group-unbordered */
-.account-profile-summary__list {
-    display: grid;
-    margin: 12px 16px 16px;
-}
-
-.account-profile-summary__list div {
-    display: flex;
-    min-width: 0;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 10px 2px;
-    border-top: 1px solid var(--app-border-color);
-}
-
-.account-profile-summary__list div:last-child {
-    border-bottom: 1px solid var(--app-border-color);
-}
-
-.account-profile-summary__list dt {
-    flex: 0 0 auto;
-    color: var(--app-text);
-    font-size: 13px;
-    font-weight: 600;
-}
-
-.account-profile-summary__list dd {
-    min-width: 0;
-    margin: 0;
-    overflow: hidden;
-    color: var(--erp-primary);
-    font-size: 13px;
-    font-weight: 500;
-    text-align: right;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-:root[data-theme="dark"] .account-profile-summary__list dd {
-    color: var(--erp-accent);
-}
-
 /* ---- Right: edit card ---- */
 .account-page--profile .account-profile-card.account-page__surface {
     width: 100%;
     margin: 0;
     border: 0;
-    border-top: 3px solid var(--erp-primary);
     border-radius: 10px;
     box-shadow: var(--app-card-shadow);
 }
@@ -1106,9 +873,6 @@
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .account-profile-summary__list {
-        margin-inline: 20px;
-    }
 }
 
 @media (max-width: 600px) {
@@ -1335,7 +1099,6 @@
     width: 100%;
     max-width: 1200px;
     border: 0;
-    border-top: 3px solid var(--acct-accent);
     border-radius: 10px;
     box-shadow: var(--app-card-shadow);
 }
@@ -1401,19 +1164,6 @@
 .account-page__panel-title > div {
     flex: 1 1 auto;
     min-width: 0;
-}
-
-.account-page__panel-step {
-    display: grid;
-    width: 30px;
-    height: 30px;
-    flex: 0 0 30px;
-    place-items: center;
-    border-radius: 50%;
-    color: #fff;
-    background: linear-gradient(140deg, var(--erp-brand-2), var(--erp-brand-1));
-    font-size: 14px;
-    font-weight: 700;
 }
 
 .account-page__panel-count {
@@ -1618,4 +1368,64 @@
     .account-page__password-form:not(.account-page__password-form--first) .account-page__form-actions .ant-btn svg {
         display: none;
     }
+}
+
+/* ---- Profile picture card (the full-screen viewer also gets the frame class, so scope it to the card) ---- */
+.account-profile-picker {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding: 28px 20px 24px;
+}
+
+.account-profile-picker .account-profile-picker__frame {
+    overflow: hidden;
+    border-radius: 50%;
+}
+
+.account-profile-picker .account-profile-picker__frame .ant-image-cover {
+    border-radius: 50%;
+}
+
+.account-profile-picker .account-profile-picker__avatar {
+    display: block;
+    width: 160px;
+    height: 160px;
+    border: 1px solid var(--app-border-strong);
+    border-radius: 50%;
+    background: var(--app-surface-subtle);
+    object-fit: cover;
+}
+
+.account-profile-picker .account-profile-picker__avatar--placeholder {
+    display: grid;
+    place-items: center;
+    color: var(--app-primary-text);
+    background: var(--app-primary-soft);
+    font-size: 56px;
+    font-weight: 600;
+}
+
+.account-profile-picker__file-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    opacity: 0;
+    clip-path: inset(50%);
+}
+
+.account-profile-picker__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+}
+
+.account-profile-picker__error {
+    color: var(--app-error-text);
+    font-size: 12px;
+    text-align: center;
 }

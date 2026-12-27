@@ -43,5 +43,16 @@
 }
 
 @media (max-width: 640px) {
+    .screen-heading__icon,
     .screen-heading__subtitle { display: none; }
+
+    /* The title shares one line with the toolbar icons, so a long one uses at most two short lines. */
+    .screen-heading__title {
+        display: -webkit-box;
+        overflow: hidden;
+        font-size: 0.9375rem;
+        overflow-wrap: anywhere;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
 }

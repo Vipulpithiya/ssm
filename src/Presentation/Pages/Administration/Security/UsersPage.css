@@ -4,35 +4,23 @@
     min-width: 0;
 }
 
-.user-master__content {
+.user-master__details {
+    padding: 24px;
+}
+
+.user-master__access {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-}
-
-.user-master__details,
-.user-master__access {
-    display: grid;
-    min-width: 0;
-    align-content: start;
-    gap: 14px;
-    padding: 16px 18px 18px;
-}
-
-.user-master__details > .section-heading,
-.user-master__access > .section-heading {
-    margin: 0;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--app-border-color);
-}
-
-.user-master__access {
-    border-top: 1px dashed var(--app-border-color);
+    align-items: start;
+    gap: 16px;
+    padding: 20px 24px 24px;
+    border-top: 1px dashed var(--app-border-strong);
 }
 
 .user-master__grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px 14px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px 18px;
     align-items: start;
 }
 
@@ -43,10 +31,12 @@
 
 .user-master__checks {
     display: flex;
-    grid-column: 1 / -1;
+    min-height: 32px;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px 16px;
+    gap: 8px 32px;
+    /* Lines the check boxes up with the inputs beside them, which have a label above. */
+    margin-block-start: 30px;
 }
 
 .user-master__role-list:focus-visible,
@@ -56,23 +46,24 @@
 }
 
 @media (min-width: 1200px) {
-    .user-master__content {
-        grid-template-columns: minmax(320px, 380px) minmax(0, 1fr);
-    }
-
-    .user-master__grid {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
     .user-master__access {
-        border-top: 0;
-        border-inline-start: 1px dashed var(--app-border-color);
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 1024px) {
+    .user-master__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
 @media (max-width: 640px) {
     .user-master__grid {
         grid-template-columns: minmax(0, 1fr);
+    }
+
+    .user-master__checks {
+        margin-block-start: 0;
     }
 }
 
@@ -105,17 +96,13 @@
 }
 
 .user-master__role-count {
-    padding: 2px 10px;
-    border-radius: 999px;
-    color: #fff;
-    background: var(--um-accent);
+    color: var(--app-primary-text);
+    font-size: 13px;
     font-weight: 600;
     white-space: nowrap;
 }
 
-:root[data-theme="dark"] .user-master__role-count {
-    color: #0b1730;
-}
+
 .user-master__role-list {
     display: grid;
     max-height: var(--um-access-height);
@@ -202,13 +189,6 @@
     overflow-wrap: anywhere;
 }
 
-
-
-.user-master__role-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-}
 
 .user-master__role-box {
     display: flex;

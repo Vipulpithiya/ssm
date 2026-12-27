@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { showBranchSwitcher } from "./branchSwitcher";
 
 const publicBrand = {
     outputParameters: {},
@@ -81,6 +82,7 @@ const homeActivity = { outputParameters: {}, tables: {
 
 test("complete frontend auth lifecycle remains stable without refresh", async ({ baseURL, context, page }) =>
 {
+    await showBranchSwitcher(context);
     // Keep the full session journey in one test on slower hosted runners.
     test.setTimeout(60_000);
     await context.grantPermissions([ "geolocation" ], { origin: baseURL });
@@ -372,7 +374,7 @@ test("complete frontend auth lifecycle remains stable without refresh", async ({
     const toolbar = page.getByRole("toolbar", { name: "Screen actions" });
     await expect(toolbar.getByRole("button")).toHaveText([ "New", "Edit", "Delete", "View" ]);
     await expect(page.getByRole("button", { name: "New" }).locator('[data-icon-name="SaveIcon"] svg')).toBeVisible();
-    await expect(page.getByRole("button", { name: "Edit" }).locator("svg")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Edit" }).locator("svg")).toBeVisible();
     await expect(page.getByRole("heading", { name: "New UOM", exact: true })).toBeVisible();
     await expect(page.getByRole("textbox", { name: "UOM Name", exact: true })).toHaveValue("");
     await expect(page.getByRole("button", { name: "Save", exact: true })).toBeDisabled();

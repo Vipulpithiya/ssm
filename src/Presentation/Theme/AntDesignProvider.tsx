@@ -2,8 +2,11 @@ import { ConfigProvider, theme as antTheme } from "antd";
 import type { ReactNode } from "react";
 import { useTheme } from "./ThemeContext";
 
-const brandCrimson = "#ab2638";
-const darkAccentText = "#efa8b4";
+// Ant Design derives the hover, active and tinted shades from this seed in both themes.
+const brandOrange = "#ff6b2a";
+// Links use darker/lighter shades of the seed so text stays readable on each surface.
+const lightAccentText = "#b94d1d";
+const darkAccentText = "#e87f4c";
 const fontFamily = '"Outfit Variable", sans-serif';
 const typography = { fontFamily, fontFamilyCode: fontFamily };
 
@@ -12,32 +15,20 @@ const appearance = {
         algorithm: antTheme.defaultAlgorithm,
         token: {
             ...typography,
-            colorPrimary: brandCrimson,
-            colorPrimaryHover: "#b63347",
-            colorPrimaryActive: "#8b1629",
-            colorPrimaryBg: "#fff1f3",
-            colorPrimaryBgHover: "#ffe5e9",
-            colorPrimaryBorder: "#bc6c79",
-            colorLink: brandCrimson,
-            colorLinkHover: "#8b1629",
+            colorPrimary: brandOrange,
+            colorLink: lightAccentText,
+            colorLinkHover: lightAccentText,
         },
     },
     dark: {
         algorithm: antTheme.darkAlgorithm,
         token: {
             ...typography,
-            // Ant Design maps this seed to the shared #d06d7e Dark accent.
-            colorPrimary: "#f17d91",
-            colorPrimaryHover: "#d77686",
-            colorPrimaryActive: "#c76576",
-            colorPrimaryBg: "#321a22",
-            colorPrimaryBgHover: "#41232d",
-            colorPrimaryBorder: "#9f5e6a",
-            colorPrimaryText: darkAccentText,
+            // Ant Design maps this seed to the shared #dc5e27 Dark accent.
+            colorPrimary: brandOrange,
             colorLink: darkAccentText,
-            colorLinkHover: "#f9c1cb",
+            colorLinkHover: darkAccentText,
         },
-        components: { Button: { primaryColor: "#211115" } },
     },
 };
 

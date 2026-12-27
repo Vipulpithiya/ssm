@@ -9,8 +9,8 @@ export function AuthenticationIllustration(): React.JSX.Element
     return (
         <svg aria-hidden="true" focusable="false" viewBox="0 0 480 420" className={styles.illustration} data-motion={token.motion}>
             <ellipse cx="240" cy="374" rx="142" ry="14" fill={token.colorPrimaryBg} />
-            <circle cx="240" cy="208" r="142" fill={token.colorPrimaryBg} stroke={token.colorPrimaryBorder} strokeWidth="1.5" />
-            <g className={styles.globe} fill="none" stroke={token.colorPrimaryBorder} strokeWidth="1.4">
+            <circle cx="240" cy="208" r="142" fill={token.colorInfoBg} stroke={token.colorInfoBorder} strokeWidth="1.5" />
+            <g className={styles.globe} fill="none" stroke={token.colorInfoBorder} strokeWidth="1.4">
                 <ellipse cx="240" cy="208" rx="56" ry="142" />
                 <ellipse cx="240" cy="208" rx="108" ry="142" />
                 <ellipse cx="240" cy="208" rx="142" ry="38" />

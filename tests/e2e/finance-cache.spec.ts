@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { showBranchSwitcher } from "./branchSwitcher";
 
 const token = (user: number, branch: number): string => `test.${Buffer.from(JSON.stringify({
     Session_Login_ID: user, Session_Branch_Code: branch, Session_Tenant_Code: 1, exp: 4102444800,
@@ -6,6 +7,7 @@ const token = (user: number, branch: number): string => `test.${Buffer.from(JSON
 
 test("finance keeps API action order and reloads the same record for another branch and user", async ({ context, page }) =>
 {
+    await showBranchSwitcher(context);
     const reads: string[] = [];
     const writes: string[] = [];
     const errors: string[] = [];

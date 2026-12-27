@@ -52,35 +52,19 @@ export function useRoleMenuTree(roleCodes: readonly number[]): UseQueryResult<re
     });
 }
 
-export interface UserSaveRequest
-{
-    readonly payload: UserSavePayload;
-    /** A newly chosen picture; uploaded first and its file GUID sent as Login_Profile_Pic. */
-    readonly photo: File | null;
-}
-
-async function saveWithPhoto({ payload, photo }: UserSaveRequest): Promise<OperationResult>
-{
-    if (!photo) return userService.saveUser(payload);
-    const sessionRevision = authenticationTokenStorage.getSessionRevision();
-    const pictureId = await userService.uploadProfilePicture(photo);
-    if (sessionRevision !== authenticationTokenStorage.getSessionRevision()) throw new Error("The session changed. Please reopen the user.");
-    return userService.saveUser({ ...payload, Login_Profile_Pic: pictureId });
-}
-
 /** 710307 — create or update; the session revision guards cache invalidation after a branch/user switch. */
-export function useUserSave(): UseMutationResult<OperationResult, Error, UserSaveRequest, number>
+export function useUserSave(): UseMutationResult<OperationResult, Error, UserSavePayload, number>
 {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: saveWithPhoto,
+        mutationFn: (payload) => userService.saveUser(payload),
         onMutate: () => authenticationTokenStorage.getSessionRevision(),
-        onSuccess: async (_result, variables, sessionScope) =>
+        onSuccess: async (_result, payload, sessionScope) =>
         {
             if (sessionScope !== authenticationTokenStorage.getSessionRevision()) return;
-            if (variables.payload.Login_ID > 0)
+            if (payload.Login_ID > 0)
             {
-                await queryClient.invalidateQueries({ queryKey: userQueryKeys.details(sessionScope, variables.payload.Login_ID) });
+                await queryClient.invalidateQueries({ queryKey: userQueryKeys.details(sessionScope, payload.Login_ID) });
             }
             await queryClient.invalidateQueries({ queryKey: userQueryKeys.all(sessionScope) });
         },

@@ -1,14 +1,12 @@
 import { apiClient } from "@/Infrastructure/Api/Index";
 import type { OperationResult } from "@/Infrastructure/Api/OperationResult";
-import { fileService } from "@/Infrastructure/File/FileService";
 import { getProfileApiError, getProfileMutationResult } from "@/Infrastructure/Profile/ProfileService";
 import { mapRoleMenuMatrixRow, toRoleCodesParameter, type RoleMenuMatrixRow } from "@/Domain/Security/RoleMenuMatrix";
-import {
-    USER_FIELD_LIMITS,
-    type RoleOption,
-    type UserDetails,
-    type UserDetailsResult,
-    type UserSavePayload,
+import type {
+    RoleOption,
+    UserDetails,
+    UserDetailsResult,
+    UserSavePayload,
 } from "@/Domain/Security/UserModel";
 
 export const USER_ENDPOINTS = {
@@ -95,22 +93,6 @@ export const userService = {
         const rows = response.data.tables?.Roles_Menu_Action_Matrix;
         if (!Array.isArray(rows)) throw new Error("The menu access of the selected roles was not returned.");
         return rows.map(mapRoleMenuMatrixRow).filter((row): row is RoleMenuMatrixRow => row !== null);
-    },
-
-    /** Uploads the picture through the shared File API and returns the stored file GUID for Login_Profile_Pic. */
-    async uploadProfilePicture(file: File, signal?: AbortSignal): Promise<string>
-    {
-        try
-        {
-            const uploaded = await fileService.uploadImage(file, signal);
-            const id = uploaded.File_ID.trim();
-            if (!id || id.length > USER_FIELD_LIMITS.profilePic) throw new Error("The uploaded picture reference was not returned.");
-            return id;
-        }
-        catch (error)
-        {
-            throw getProfileApiError(error, "The profile picture could not be uploaded.");
-        }
     },
 
     /** 710307 — HTTP 200 may still carry a failed stored-procedure result; ReturnVal decides success. */

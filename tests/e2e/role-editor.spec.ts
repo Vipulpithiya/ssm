@@ -241,8 +241,8 @@ test("role checkbox changes submit one complete dynamic TVP mapping and show the
     await viewer.getByRole("checkbox", { name: "Active" }).uncheck();
     await viewer.getByRole("checkbox", { name: "Export." }).check();
     await viewer.getByRole("checkbox", { name: "Approve / Release" }).uncheck();
-    await expect(page.getByRole("button", { name: "Save permissions" })).toBeEnabled();
-    await page.getByRole("button", { name: "Save permissions" }).click();
+    await expect(page.getByRole("button", { name: "Update", exact: true })).toBeEnabled();
+    await page.getByRole("button", { name: "Update", exact: true }).click();
     await expect(page.getByRole("dialog", { name: "Permissions saved.", exact: true })).toBeVisible();
     await expect(page.getByRole("dialog").locator("strong.operation-dialog__value")).toHaveText("Admin (HO)");
     expect(payload).toMatchObject({
@@ -277,7 +277,7 @@ test("QString1=0 creates a new role with blank fields, selected actions and one 
     const footer = card.locator("footer");
     const status = footer.getByRole("status");
     const reset = footer.getByRole("button", { name: "Reset" });
-    const save = footer.getByRole("button", { name: "Save role" });
+    const save = footer.getByRole("button", { name: "Save", exact: true });
     const name = form.getByRole("textbox", { name: "Role name", exact: true });
     const description = form.getByRole("textbox", { name: "Role description" });
     await expect(header.getByRole("heading", { name: "Create Role" })).toBeVisible();
@@ -298,7 +298,7 @@ test("QString1=0 creates a new role with blank fields, selected actions and one 
     await expect(page.locator(".application-header__title")).toBeHidden();
     await expect(page.locator(".application-header__user-name")).toBeHidden();
     await expect(page.getByRole("button", { name: "Open account menu" })).toBeVisible();
-    await expect(footer.getByRole("button")).toHaveText([ "Save role", "Reset" ]);
+    await expect(footer.getByRole("button")).toHaveText([ "Save", "Reset" ]);
     await expect(footer.locator(".ant-btn-icon svg")).toHaveCount(2);
     await expect(status).toHaveText("Unchanged");
     await expect(name).toHaveValue("");
@@ -421,7 +421,7 @@ test("failed New Role Save preserves the draft and hides server details", async 
     await page.goto("/UTCLSDM/Administration/Security/Roles?QString1=0");
     const roleName = page.getByRole("textbox", { name: "Role name" });
     const permission = page.getByRole("checkbox", { name: "Approve / Release" });
-    const save = page.getByRole("button", { name: "Save role" });
+    const save = page.getByRole("button", { name: "Save", exact: true });
     await roleName.fill("Draft Role");
     await permission.check();
     await save.click();
@@ -445,7 +445,7 @@ test("the database-provided New action switches an existing role to a clean Crea
     await expect(form.getByRole("textbox", { name: "Role name" })).toHaveValue("");
     await expect(form.getByRole("textbox", { name: "Role description" })).toHaveValue("");
     await expect(form.getByRole("checkbox", { name: "Approve / Release" })).not.toBeChecked();
-    await expect(page.getByRole("button", { name: "Save role" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Save", exact: true })).toBeVisible();
 });
 
 test("editing just the role name retains every originally checked permission", async ({ page }) =>
@@ -459,7 +459,7 @@ test("editing just the role name retains every originally checked permission", a
     await page.goto("/UTCLSDM/Administration/Security/Roles?QString1=27");
     const form = page.getByRole("region", { name: "Role action permissions" });
     await form.getByRole("textbox", { name: "Role name" }).fill("Renamed Role.");
-    await page.getByRole("button", { name: "Save permissions" }).click();
+    await page.getByRole("button", { name: "Update", exact: true }).click();
     await expect(page.getByRole("dialog", { name: "Updated.", exact: true })).toBeVisible();
     expect(payload).toMatchObject({ Role_Code: 27, Role_Name: "Renamed Role.", Role_Description: "Scope / Branch",
         Role_Is_Active: true, Role_Menu_Action_Mapping: [ { Menu_Code: "0101", Action_Code: "XY" } ] });
@@ -496,7 +496,7 @@ test("View remains read-only and Delete makes no unsupported backend write", asy
     await page.goto("/UTCLSDM/Administration/Security/Roles?QString1=27&__view=1");
     await expect(page).toHaveURL(/__view=1/u);
     await expect(page.getByRole("textbox", { name: "Role name" })).toBeDisabled();
-    await expect(page.getByRole("button", { name: "Save permissions" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Update", exact: true })).toHaveCount(0);
     await page.getByRole("button", { name: "Delete", exact: true }).click();
     await expect(page).toHaveURL(/\/DataGrid\?QString=710301-03$/u);
     await page.getByRole("button", { name: "Delete 27" }).click();
@@ -514,7 +514,7 @@ test("an incomplete catalog cannot overwrite grants omitted from current user's 
     });
     await page.goto("/UTCLSDM/Administration/Security/Roles?QString1=27");
     await expect(page.getByText(/assigned action\(s\) are absent/u)).toBeVisible();
-    await expect(page.getByRole("button", { name: "Save permissions" })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Update", exact: true })).toBeDisabled();
     expect(saves).toBe(0);
 });
 
@@ -527,7 +527,7 @@ test("failed database save keeps the user's selection for correction", async ({ 
     await page.goto("/UTCLSDM/Administration/Security/Roles?QString1=27");
     const checkbox = page.getByRole("region", { name: "Role action permissions" }).getByRole("checkbox", { name: "Export." });
     await checkbox.check();
-    await page.getByRole("button", { name: "Save permissions" }).click();
+    await page.getByRole("button", { name: "Update", exact: true }).click();
     await expect(page.getByRole("dialog", { name: "Change rejected.", exact: true })).toBeVisible();
     await page.getByRole("dialog").getByRole("button", { name: "OK" }).click();
     await expect(checkbox).toBeChecked();

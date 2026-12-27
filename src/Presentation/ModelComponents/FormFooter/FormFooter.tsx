@@ -11,14 +11,10 @@ type FormFooterProps = Omit<FormActionsProps, "className"> & {
 export function FormFooter({ status, ...actions }: FormFooterProps): React.JSX.Element
 {
     const { token } = theme.useToken();
-    const style = status === "Saved"
-        ? { color: token.colorSuccessText, background: token.colorSuccessBg, borderColor: token.colorSuccessBorder }
-        : status === "Modified"
-            ? { color: token.colorPrimaryText, background: token.colorPrimaryBg, borderColor: token.colorPrimaryBorder }
-            : { color: token.colorTextSecondary, background: token.colorFillAlter, borderColor: token.colorBorder };
+    const color = status === "Saved" ? token.colorSuccess : status === "Modified" ? token.colorPrimary : token.colorTextQuaternary;
 
     return <footer className="form-footer">
         <FormActions {...actions} className="form-footer__buttons" />
-        <span role="status" className="form-footer__status" style={style}>{status}</span>
+        <span role="status" className="form-footer__status" style={{ "--form-status": color } as React.CSSProperties}>{status}</span>
     </footer>;
 }

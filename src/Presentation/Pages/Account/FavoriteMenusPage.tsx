@@ -79,7 +79,6 @@ function FavoriteEditor({ menus, initialCodes, pending, onSave }: FavoriteEditor
             <div className="account-page__favorite-panel">
                 <div className="account-page__panel-header">
                     <div className="account-page__panel-title">
-                        <span className="account-page__panel-step" aria-hidden="true">1</span>
                         <div>
                             <h3>{"Available menus"}</h3>
                             <p className="account-page__hint">{"Tick the screens you open most often."}</p>
@@ -121,7 +120,6 @@ function FavoriteEditor({ menus, initialCodes, pending, onSave }: FavoriteEditor
             <div className="account-page__favorite-panel account-page__favorite-panel--chosen">
                 <div className="account-page__panel-header">
                     <div className="account-page__panel-title">
-                        <span className="account-page__panel-step" aria-hidden="true">2</span>
                         <div>
                             <h3>{`Selected favorites (${selected.length})`}</h3>
                             <p className="account-page__hint">{"Use the arrows to set the order shown on Home."}</p>
@@ -169,7 +167,7 @@ function FavoriteEditor({ menus, initialCodes, pending, onSave }: FavoriteEditor
                     </Button>
                     <Button
                         variant="filled"
-                        icon={<SaveIcon />}
+                        icon={<SaveIcon aria-hidden="true" />}
                         disabled={!changed}
                         isLoading={pending}
                         onClick={(): void => onSave(selected.map((code, index) => ({
@@ -177,7 +175,7 @@ function FavoriteEditor({ menus, initialCodes, pending, onSave }: FavoriteEditor
                             Login_Favorite_Sort_Order: index + 1,
                         })))}
                     >
-                        {"Save favorites"}
+                        {"Update"}
                     </Button>
                 </div>
             </div>

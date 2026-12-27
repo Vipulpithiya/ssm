@@ -1,10 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 
-const profilePicture = {
-    name: "profile.png", mimeType: "image/png",
-    buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9WDY2v8AAAAASUVORK5CYII=", "base64"),
-};
 const userDetails = {
     Login_ID: 2, Login_Display_Name: "User Test", Login_User_Name: "tester", Login_Email: "tester@example.invalid",
     Login_Mobile_No: "1234567890", Login_Branch_Code: 1, Login_Is_Active: true, Login_Branch_Is_Admin: false,
@@ -255,50 +251,19 @@ test("View-only Users cannot load the create or edit form", async ({ page }) =>
     expect(formRequests).toEqual([]);
 });
 
-test("Users previews a local photo under the IIS policy before upload", async ({ page }) =>
-{
-    await prepare(page, []);
-    const policy = /<add name="Content-Security-Policy" value="([^"]+)"/u.exec(readFileSync("deploy/iis/web.config", "utf8"))![1]!;
-    await page.route("**/Administration/Security/Users?QString1=0", async (route) =>
-    {
-        const response = await route.fetch();
-        await route.fulfill({ response, headers: { ...response.headers(), "content-security-policy": policy } });
-    });
-    let uploads = 0;
-    await page.route("**/TESTAPI/api/File/Image/Upload", (route) =>
-    {
-        uploads += 1;
-        return route.abort();
-    });
-    await page.goto("/UTCLSDM/Administration/Security/Users?QString1=0");
-    const picker = page.getByRole("group", { name: "Profile Picture" });
-    await picker.getByLabel("Choose Profile Picture").setInputFiles(profilePicture);
-    const preview = picker.getByRole("img", { name: "Profile Picture preview" });
-    await expect(preview).toHaveJSProperty("naturalWidth", 1);
-    await picker.getByRole("button", { name: "Remove" }).click();
-    await expect(preview).toHaveCount(0);
-    expect(uploads).toBe(0);
-});
-
-test("Users shares the card footer and saves validated details, role assignments and photos", async ({ page }) =>
+test("Users shares the card footer and saves validated details, and role assignments, and keeps the stored photo", async ({ page }) =>
 {
     await prepare(page, []);
     const calls: string[] = [];
     const writes: Record<string, unknown>[] = [];
-    const photoId = "767ca0fc-f55e-42f2-95a8-3efd3ce5e1a1";
+    const storedPhotoId = "767ca0fc-f55e-42f2-95a8-3efd3ce5e1a1";
     let persistedName = userDetails.Login_Display_Name;
     await page.route("**/TESTAPI/api/Administration/Security/Users/Details?*", async (route) => {
         if (new URL(route.request().url()).searchParams.get("QString1") !== "2") return route.fallback();
         return route.fulfill({ json: { tables: {
-            User_Master_Details: [ { ...userDetails, Login_Display_Name: persistedName } ],
+            User_Master_Details: [ { ...userDetails, Login_Display_Name: persistedName, Login_Profile_Pic: storedPhotoId } ],
             User_Branch_Role_Mapping: [ { Role_Code: 3 } ],
         } } });
-    });
-    await page.route("**/TESTAPI/api/File/Image/Upload", async (route) => {
-        calls.push("upload");
-        expect(route.request().headers().authorization).toBe("Bearer grid-test-token");
-        expect(route.request().headers()["content-type"]).toContain("multipart/form-data");
-        await route.fulfill({ json: { tables: { File_Upload: [ { File_GUID: photoId } ] } } });
     });
     await page.route("**/TESTAPI/api/Administration/Security/Users/Save", async (route) => {
         expect(route.request().headers().authorization).toBe("Bearer grid-test-token");
@@ -318,6 +283,7 @@ test("Users shares the card footer and saves validated details, role assignments
     const save = footer.getByRole("button", { name: "Save", exact: true });
     await expect(card.locator('.screen-heading__icon [data-icon-name="UserIcon"] svg')).toBeVisible();
     await expect(footer.getByRole("button")).toHaveText([ "Save", "Reset" ]);
+    await expect(form.getByRole("group", { name: "Profile Picture" })).toHaveCount(0);
     await expect(footer.getByRole("status")).toHaveText("Unchanged");
     await save.click();
     await expect(form.getByText("Display Name is required.")).toBeVisible();
@@ -335,13 +301,12 @@ test("Users shares the card footer and saves validated details, role assignments
     await expect(dialog.getByText(/SQL server exception/u)).toHaveCount(0);
     await dialog.getByRole("button", { name: "OK" }).click();
     await expect(displayName).toHaveValue("Sample User");
-    await form.getByLabel("Choose Profile Picture").setInputFiles(profilePicture);
     await save.click();
     await expect(dialog).toContainText("User saved.");
-    expect(calls).toEqual([ "save", "upload", "save" ]);
+    expect(calls).toEqual([ "save", "save" ]);
     expect(writes[1]).toEqual({
         Login_ID: 0, Login_Display_Name: "Sample User", Login_User_Name: "sample.user", Login_Email: "sample@example.invalid",
-        Login_Mobile_No: "1234567890", Login_Profile_Pic: photoId, Login_EMP_Code: "", Login_Is_Active: true,
+        Login_Mobile_No: "1234567890", Login_Profile_Pic: "", Login_EMP_Code: "", Login_Is_Active: true,
         Login_Branch_Is_Admin: false, Login_Branch_Role_Mapping: [ { Role_Code: 3 } ],
     });
     await dialog.getByRole("button", { name: "OK" }).click();
@@ -359,7 +324,7 @@ test("Users shares the card footer and saves validated details, role assignments
     await displayName.fill("Updated User");
     await footer.getByRole("button", { name: "Update", exact: true }).click();
     await expect(dialog).toContainText("User saved.");
-    expect(writes[2]).toMatchObject({ Login_ID: 2, Login_Display_Name: "Updated User",
+    expect(writes[2]).toMatchObject({ Login_ID: 2, Login_Display_Name: "Updated User", Login_Profile_Pic: storedPhotoId,
         Login_Branch_Role_Mapping: [ { Role_Code: 3 } ] });
     await dialog.getByRole("button", { name: "OK" }).click();
     await expect(displayName).toHaveValue("Updated User");
@@ -397,6 +362,21 @@ test("Roles and Users use one aligned full-width screen toolbar on forms and Dat
     await expect(page.getByRole("region", { name: "Role action permissions" })).toBeVisible();
     const roleForm = await frame();
     expect(roleForm.actionCount).toBe(4);
+    const counts = page.locator(".ant-input-show-count-suffix");
+    await page.getByRole("heading", { name: "Create Role" }).click();
+    await expect(counts).toHaveCount(2);
+    await expect(counts.filter({ visible: true })).toHaveCount(0);
+    await page.getByRole("textbox", { name: "Role name" }).focus();
+    await expect(counts.filter({ visible: true })).toHaveText([ "0 / 25" ]);
+    await page.getByRole("textbox", { name: "Role description" }).focus();
+    await expect(counts.filter({ visible: true })).toHaveText([ "0 / 60" ]);
+    const branchSwitcher = page.locator(".application-header__branch-trigger");
+    await expect(branchSwitcher).toBeHidden();
+    // Desktop shows icon and text; phones show only the icon.
+    const actionLabels = page.locator(".common-toolbar__action .common-toolbar__label");
+    await expect(page.locator(".common-toolbar__action svg")).toHaveCount(4);
+    for (const label of await actionLabels.all()) expect((await label.boundingBox())!.width).toBeGreaterThan(20);
+    if (process.env.DATAGRID_PREVIEW === "1") await page.screenshot({ path: "test-results/toolbar-desktop.png" });
     expect(roleForm.left).toBe(roleForm.bodyLeft);
     expect(roleForm.bodyTop).toBe(roleForm.bottom);
 
@@ -432,12 +412,48 @@ test("Roles and Users use one aligned full-width screen toolbar on forms and Dat
     expect(mobileRoles.width).toBe(mobileUsers.width);
     const toolbar = page.getByRole("toolbar", { name: "Screen actions" });
     await expect(toolbar.getByRole("heading", { name: "Create Role" })).toBeVisible();
-    await expect(toolbar.getByRole("button", { name: "New" }).getByText("New")).toBeVisible();
+    await expect(toolbar.locator(".common-toolbar__action svg")).toHaveCount(4);
+    for (const label of await actionLabels.all()) await expect(label).toHaveCSS("width", "1px");
+    const expectOneLine = async (): Promise<void> =>
+    {
+        const title = (await toolbar.getByRole("heading").boundingBox())!;
+        let right = title.x + title.width;
+        for (const button of await toolbar.getByRole("button").all())
+        {
+            const box = (await button.boundingBox())!;
+            expect(box.x).toBeGreaterThanOrEqual(right);
+            expect(box.y + box.height / 2).toBeCloseTo(title.y + title.height / 2, 0);
+            right = box.x + box.width;
+        }
+        const bar = (await toolbar.boundingBox())!;
+        expect(right).toBeLessThanOrEqual(bar.x + bar.width);
+    };
+    await expectOneLine();
+    await expect(branchSwitcher).toBeHidden();
+    const account = (await page.locator(".application-header__user-trigger").boundingBox())!;
+    expect(account.x + account.width).toBeGreaterThan(370);
+    if (process.env.DATAGRID_PREVIEW === "1") await page.screenshot({ path: "test-results/toolbar-mobile.png" });
+    await toolbar.getByRole("button", { name: "Edit", exact: true }).click();
+    await page.getByRole("button", { name: "Edit 1", exact: true }).click();
+    await expect(toolbar.getByRole("button", { name: "Back", exact: true })).toBeVisible();
+    await expect(page.locator('[data-platform-loading="fullscreen"] [aria-busy="true"]')).toHaveCount(0);
+    await expectOneLine();
+    if (process.env.DATAGRID_PREVIEW === "1") await page.screenshot({ path: "test-results/toolbar-mobile-edit.png" });
+    await page.setViewportSize({ width: 320, height: 700 });
+    await expectOneLine();
+    if (process.env.DATAGRID_PREVIEW === "1") await page.screenshot({ path: "test-results/toolbar-mobile-320.png" });
+    await toolbar.getByRole("heading").evaluate((title) => { title.textContent = "New Cash/Petty Cash Transfer Voucher"; });
+    await expectOneLine();
+    expect((await toolbar.boundingBox())!.height).toBeLessThan(64);
+    if (process.env.DATAGRID_PREVIEW === "1") await page.screenshot({ path: "test-results/toolbar-mobile-long.png" });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/UTCLSDM/Administration/Security/Roles?QString1=0");
+    await expect(page.getByRole("region", { name: "Role action permissions" })).toBeVisible();
     const footer = page.locator(".form-footer");
     await footer.scrollIntoViewIfNeeded();
     const status = (await footer.getByRole("status").boundingBox())!;
     const reset = (await footer.getByRole("button", { name: "Reset" }).boundingBox())!;
-    const save = (await footer.getByRole("button", { name: "Save role" }).boundingBox())!;
+    const save = (await footer.getByRole("button", { name: "Save", exact: true }).boundingBox())!;
     expect(save.x + save.width).toBeLessThan(reset.x);
     expect(reset.x + reset.width).toBeLessThan(status.x);
     expect(status.y + status.height / 2).toBeCloseTo(save.y + save.height / 2, 0);
@@ -469,6 +485,13 @@ test("Role Edit/Delete/View binds SQL-configured rows, retains audit/inactive da
     await expect(page).toHaveURL(/Administration\/Security\/Roles\?QString1=1/u);
     await expect(page.getByRole("region", { name: "Role action permissions" })).toBeVisible();
     expect(requests).toContain("ROLE_DETAILS:1");
+    await expect(page.getByRole("region", { name: "Record information" })).toHaveCount(0);
+    await expect(page.getByText(/Created (?:by|on)|Modified (?:by|on)/u)).toHaveCount(0);
+    if (process.env.DATAGRID_PREVIEW === "1") await page.screenshot({ path: "test-results/record-form-preview.png" });
+    await page.getByRole("button", { name: "Back", exact: true }).click();
+    await expect(page).toHaveURL(/DataGrid\?QString=710301-02/u);
+    await editRole.click();
+    await expect(page.getByRole("region", { name: "Role action permissions" })).toBeVisible();
     expect(requests.filter((request) => request === "INIT:710301-02:710301-02")).toHaveLength(1);
 
     await page.getByRole("button", { name: "Delete", exact: true }).click();
@@ -517,10 +540,10 @@ test("User, Password Reset and manager-configured menus use both generic endpoin
     const detailsBox = (await userDetailsSection.boundingBox())!;
     const roleBox = (await roleAssignment.boundingBox())!;
     const menuBox = (await menuPreview.boundingBox())!;
-    expect(roleBox.x).toBeGreaterThan(detailsBox.x + detailsBox.width);
-    expect(menuBox.x).toBeCloseTo(roleBox.x);
-    expect(menuBox.width).toBeCloseTo(roleBox.width);
-    expect(menuBox.y).toBeGreaterThan(roleBox.y + roleBox.height);
+    expect(roleBox.y).toBeGreaterThanOrEqual(detailsBox.y + detailsBox.height);
+    expect(menuBox.y).toBeCloseTo(roleBox.y);
+    expect(menuBox.x).toBeGreaterThan(roleBox.x + roleBox.width);
+    if (process.env.DATAGRID_PREVIEW === "1") await page.screenshot({ path: "test-results/user-form-preview.png" });
     const roleCards = roleAssignment.locator(".user-master__role");
     await expect(roleCards).toHaveCount(roleNames.length);
     const heights = await roleCards.evaluateAll((cards) => cards.map((card) => card.getBoundingClientRect().height));

@@ -91,6 +91,10 @@
     flex-direction: column;
     min-width: 0;
     padding: 88px 24px 24px;
+}
+
+/* The panel itself stays below the background art; only its content sits above. */
+.panel > * {
     position: relative;
     z-index: 2;
 }
@@ -116,13 +120,19 @@
     z-index: 1;
 }
 
+.scenery {
+    height: 100%;
+    inset: 0;
+    position: absolute;
+    width: 100%;
+}
+
 .circle {
     border: 1px solid currentColor;
     border-radius: 50%;
     bottom: 24px;
     box-sizing: border-box;
     height: 96px;
-    opacity: 0.5;
     position: absolute;
     width: 96px;
 }
@@ -205,8 +215,7 @@
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .introduction,
-    .background {
+    .introduction {
         display: none;
     }
 

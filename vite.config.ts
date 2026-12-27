@@ -17,7 +17,7 @@ function startupSpinner(): Plugin
         size: "large",
         styles: {
             root: { backgroundColor: "var(--app-workspace, #f5f5f5)", zIndex: 1601 },
-            section: { color: "var(--app-primary, #ab2638)" },
+            section: { color: "var(--app-primary, #ff6b2a)" },
             description: { color: "var(--app-text, #1f1f1f)" },
         },
     })));

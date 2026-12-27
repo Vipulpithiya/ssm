@@ -293,7 +293,7 @@
 /* ---- Role information ---- */
 .roles-editor__section {
     gap: 16px;
-    padding: 16px 18px 18px;
+    padding: 20px 24px 24px;
     border: 0;
     border-radius: 10px;
     box-shadow: var(--app-card-shadow);

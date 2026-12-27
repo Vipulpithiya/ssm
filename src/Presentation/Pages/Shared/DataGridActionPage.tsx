@@ -28,7 +28,8 @@ export function DataGridActionPage({ menu, action, queryString }: DataGridAction
             const target = dataGridRecordTarget(configuration.editRoute, command.key);
             if (target !== null)
             {
-                startNavigation(() => { void navigate(target, { state: { gridRecord: { menuCode: menu.code, actionCode: action.code, key: command.key } } }); });
+                const gridRecord = { menuCode: menu.code, actionCode: action.code, key: command.key };
+                startNavigation(() => { void navigate(target, { state: { gridRecord } }); });
                 return;
             }
         }

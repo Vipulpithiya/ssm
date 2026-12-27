@@ -32,17 +32,25 @@
     text-transform: none;
 }
 
+.common-toolbar .common-toolbar__back {
+    flex: 0 0 auto;
+    margin-inline-start: 12px;
+    font-weight: 600;
+}
+
 @media (max-width: 640px) {
     .common-toolbar__heading { display: none; }
     .common-toolbar__actions {
         width: 100%;
         justify-content: space-around;
     }
+    .common-toolbar .common-toolbar__back,
     .common-toolbar .common-toolbar__action--icon:has(svg) {
-        min-width: 44px;
+        min-width: 40px;
         gap: 0;
         padding-inline: 10px;
     }
+    .common-toolbar__back .common-toolbar__label,
     .common-toolbar__action--icon:has(svg) .common-toolbar__label {
         position: absolute;
         width: 1px;

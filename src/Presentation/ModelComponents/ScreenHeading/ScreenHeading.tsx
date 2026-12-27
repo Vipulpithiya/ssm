@@ -14,7 +14,7 @@ export function ScreenHeading({ title, subtitle, icon }: ScreenHeadingProps): Re
         <div className="screen-heading">
             {icon ? <span className="screen-heading__icon" aria-hidden="true">{icon}</span> : null}
             <div className="screen-heading__text">
-                <h2 className="screen-heading__title">{title}</h2>
+                <h2 className="screen-heading__title" title={title}>{title}</h2>
                 {subtitle ? <p className="screen-heading__subtitle" title={subtitle}>{subtitle}</p> : null}
             </div>
         </div>

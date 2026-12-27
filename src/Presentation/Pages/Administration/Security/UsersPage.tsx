@@ -1,8 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
     CheckBox,
-    ImagePicker,
     Message,
     PageLoader,
     TextBox,
@@ -18,7 +17,6 @@ import { ScreenPage } from "@/Presentation/Pages/Shared/ScreenPage";
 import { singularMenuName } from "@/Presentation/Pages/Shared/ScreenHeadingText";
 import { useRecordDraft } from "@/Presentation/Pages/Shared/UseRecordDraft";
 import { useFormStatus } from "@/Presentation/Pages/Shared/UseFormStatus";
-import { encodeProfilePicture, getProfilePictureUrl } from "@/Presentation/Utils/ProfileImage";
 import type { MenuScreenProps } from "@/Presentation/Pages/Shared/MenuScreenProps";
 import { resolveMenuActionRoute } from "@/Application/Navigation/Index";
 import { useActiveRoles, useUserDetails, useUserSave } from "@/Application/Security/UseUser";
@@ -194,27 +192,8 @@ function UserEditor({ menu, loginId, action }: {
     const [ formErrors, setFormErrors ] = useRecordDraft<UserValidationErrors>(baseline, {});
     const submittedBaseline = useRef<UserFormValues | null>(null);
 
-    const [ photo, setPhoto ] = useRecordDraft<File | null>(baseline, null);
-    const [ preview, setPreview ] = useState<{ readonly file: File; readonly src: string | null } | null>(null);
-
-    useEffect(() =>
-    {
-        if (!photo) return;
-        let current = true;
-        // IIS allows data: images. Ignore a completed read after reselection or reset.
-        void encodeProfilePicture(photo).then(
-            (src) => { if (current) setPreview({ file: photo, src }); },
-            () => { if (current) setPreview({ file: photo, src: null }); },
-        );
-        return () => { current = false; };
-    }, [ photo ]);
-
-    const isChanged = isUserFormChanged(formValues, baseline) || photo !== null;
-    const draft = useMemo(() => ({ formValues, photo }), [ formValues, photo ]);
-    const { status, markSaved, clearSaved } = useFormStatus(loginId, draft, isChanged);
-    const storedPhotoSrc = getProfilePictureUrl(formValues.profilePic);
-    const localPreview = photo && preview?.file === photo ? preview : null;
-    const photoSrc = photo ? localPreview?.src ?? null : storedPhotoSrc;
+    const isChanged = isUserFormChanged(formValues, baseline);
+    const { status, markSaved, clearSaved } = useFormStatus(loginId, formValues, isChanged);
     const isSaving = saveMutation.isPending;
 
     const update = (patch: Partial<UserFormValues>): void =>
@@ -230,16 +209,9 @@ function UserEditor({ menu, loginId, action }: {
         update({ selectedRoleCodes: checked ? [ ...codes, roleCode ] : codes });
     };
 
-    const removePhoto = (): void =>
-    {
-        setPhoto(null);
-        update({ profilePic: "" });
-    };
-
     const reset = (): void =>
     {
         if (isNew) clearSaved();
-        setPhoto(null);
         setFormValues(baseline);
         setFormErrors({});
         if (submittedBaseline.current === baseline) submittedBaseline.current = null;
@@ -265,7 +237,7 @@ function UserEditor({ menu, loginId, action }: {
         const sessionScope = authenticationTokenStorage.getSessionRevision();
         try
         {
-            const result = await saveMutation.mutateAsync({ payload: buildUserSavePayload({ ...formValues, loginId }), photo });
+            const result = await saveMutation.mutateAsync(buildUserSavePayload({ ...formValues, loginId }));
             if (sessionScope !== authenticationTokenStorage.getSessionRevision()) return;
             markSaved();
             await showOperationResult(result);
@@ -291,16 +263,6 @@ function UserEditor({ menu, loginId, action }: {
         return <form className="user-master" aria-label="User form" noValidate onSubmit={(event) => { void handleSubmit(event); }}>
             <div className="user-master__content">
                 <section className="user-master__details" aria-label="User details">
-                    <SectionHeading title="User details" />
-                    <ImagePicker
-                        label="Profile Picture"
-                        src={photoSrc}
-                        placeholder={formValues.displayName}
-                        disabled={isSaving}
-                        error={localPreview?.src === null ? "The selected picture could not be previewed." : undefined}
-                        onSelect={setPhoto}
-                        onRemove={photo || storedPhotoSrc ? removePhoto : undefined}
-                    />
                     <div className="user-master__grid">
                         {userFields.map(({ key, id, name, label, required, autoComplete }) =>
                             <TextBox key={key} id={id} name={name} label={label} autoComplete={autoComplete}
@@ -320,7 +282,7 @@ function UserEditor({ menu, loginId, action }: {
                                 onChange={(checked) => update(checked ? { isBranchAdmin: true, selectedRoleCodes: [] } : { isBranchAdmin: false })}
                             />
                             <CheckBox
-                                label={formValues.isActive ? "Active" : "Inactive"}
+                                label="Is Active"
                                 name="Login_Is_Active"
                                 checked={isNew || formValues.isActive}
                                 disabled={isNew || isSaving}
@@ -332,25 +294,22 @@ function UserEditor({ menu, loginId, action }: {
                 </section>
 
                 <div className="user-master__access">
-                    <SectionHeading title="Access" />
-                    <div className="user-master__role-layout">
-                        <section className="user-master__role-box" aria-label="Branch role assignment">
-                            <header className="user-master__role-box-head">
-                                <SectionHeading title="Branch Role Assignment"
-                                    info="Tick the roles this user gets in the active branch. Menu Access shows the menus and actions they allow."
-                                    error={formErrors.roles} />
-                                {rolesQuery.data ? <RoleSummary roles={rolesQuery.data} selectedRoleCodes={formValues.selectedRoleCodes} /> : null}
-                            </header>
-                            <div className="user-master__role-column">
-                                {rolesQuery.isPending ? <PageLoader label="Loading roles" />
-                                    : rolesQuery.isError ? <Message severity="error">{rolesQuery.error.message}</Message>
-                                        : <RoleAssignment roles={rolesQuery.data} selectedRoleCodes={formValues.selectedRoleCodes}
-                                            isBranchAdmin={formValues.isBranchAdmin} disabled={isSaving}
-                                            error={formErrors.roles} onToggle={toggleRole} />}
-                            </div>
-                        </section>
-                        <UserMenuAccessTree roleCodes={formValues.selectedRoleCodes} />
-                    </div>
+                    <section className="user-master__role-box" aria-label="Branch role assignment">
+                        <header className="user-master__role-box-head">
+                            <SectionHeading title="Branch Role Assignment"
+                                info="Tick the roles this user gets in the active branch. Menu Access shows the menus and actions they allow."
+                                error={formErrors.roles} />
+                            {rolesQuery.data ? <RoleSummary roles={rolesQuery.data} selectedRoleCodes={formValues.selectedRoleCodes} /> : null}
+                        </header>
+                        <div className="user-master__role-column">
+                            {rolesQuery.isPending ? <PageLoader label="Loading roles" />
+                                : rolesQuery.isError ? <Message severity="error">{rolesQuery.error.message}</Message>
+                                    : <RoleAssignment roles={rolesQuery.data} selectedRoleCodes={formValues.selectedRoleCodes}
+                                        isBranchAdmin={formValues.isBranchAdmin} disabled={isSaving}
+                                        error={formErrors.roles} onToggle={toggleRole} />}
+                        </div>
+                    </section>
+                    <UserMenuAccessTree roleCodes={formValues.selectedRoleCodes} />
                 </div>
             </div>
             <FormFooter status={status} saveLabel={isNew ? "Save" : "Update"}

@@ -65,7 +65,7 @@ describe("API-driven screen toolbar", () =>
             expect(screen.getByRole("heading", { name: "Page not found" })).toBeInTheDocument();
         });
 
-    it("binds API order and labels without inventing icons or labels", () =>
+    it("binds API order and labels and adds an icon only to standard actions that have none", () =>
     {
         const actions = [
             { code: "20", name: "Approve / pay", route: "/approve", icon: "SaveIcon" },
@@ -77,7 +77,9 @@ describe("API-driven screen toolbar", () =>
         const buttons = within(container).getAllByRole("button");
         expect(buttons.map((button) => button.textContent)).toEqual([ "Approve / pay", "Edit", "" ]);
         expect(buttons[0]).toHaveAttribute("aria-pressed", "true");
-        expect(container.querySelectorAll("svg")).toHaveLength(1);
+        expect(container.querySelectorAll("svg")).toHaveLength(2);
+        expect(buttons[1]!.querySelector("svg")).not.toBeNull();
+        expect(buttons[2]!.querySelector("svg")).toBeNull();
         fireEvent.click(buttons[0]!);
         expect(onAction).toHaveBeenCalledWith(actions[0]);
     });

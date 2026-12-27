@@ -4,12 +4,12 @@
     --app-radius-small: 6px;
     --app-radius-medium: 8px;
     --app-radius-large: 12px;
-    --app-primary: #ab2638;
-    --app-primary-rgb: 171, 38, 56;
-    --app-primary-hover: #b63347;
-    --app-primary-soft: #fff1f3;
-    --app-primary-border: #bc6c79;
-    --app-primary-text: #ab2638;
+    --app-primary: #ff6b2a;
+    --app-primary-rgb: 255, 107, 42;
+    --app-primary-hover: #ff8b52;
+    --app-primary-soft: #fff7f0;
+    --app-primary-border: #ffc8a3;
+    --app-primary-text: #b94d1d;
     --app-on-primary: #fff;
     --app-error: #ff4d4f;
     --app-error-text: #d9363e;
@@ -46,13 +46,13 @@
 }
 
 :root[data-theme="dark"] {
-    --app-primary: #d06d7e;
-    --app-primary-rgb: 208, 109, 126;
-    --app-primary-hover: #d77686;
-    --app-primary-soft: #321a22;
-    --app-primary-border: #9f5e6a;
-    --app-primary-text: #efa8b4;
-    --app-on-primary: #211115;
+    --app-primary: #dc5e27;
+    --app-primary-rgb: 220, 94, 39;
+    --app-primary-hover: #e87f4c;
+    --app-primary-soft: #5b2e1b;
+    --app-primary-border: #7e3b1e;
+    --app-primary-text: #e87f4c;
+    --app-on-primary: #fff;
     --app-error: #dc4446;
     --app-error-text: #e86e6b;
     --app-workspace: #000;
@@ -143,4 +143,9 @@ select {
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
+}
+
+/* The character count matters only while typing, so a text box shows it only when focused. */
+.ant-input-affix-wrapper:not(:focus-within) .ant-input-show-count-suffix {
+    display: none;
 }

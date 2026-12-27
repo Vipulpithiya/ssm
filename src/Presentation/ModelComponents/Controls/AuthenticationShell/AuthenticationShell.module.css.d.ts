@@ -30,6 +30,7 @@ declare const styles: {
     readonly background: string;
 
     readonly circle: string;
+    readonly scenery: string;
 
     readonly fromLeft: string;
 
