@@ -1,5 +1,4 @@
 import { expect, test, type BrowserContext } from "@playwright/test";
-import { showBranchSwitcher } from "./branchSwitcher";
 
 type Persona = "admin" | "editor" | "viewer" | "deleter";
 const logins = { admin: 1, editor: 2, viewer: 3, deleter: 4 };
@@ -13,7 +12,6 @@ const editTemplate = "Admin/Role/RoleMaster?QString1=Key";
 
 async function fixture(context: BrowserContext, persona: Persona, branch: number, saveStatus = 200)
 {
-    await showBranchSwitcher(context);
     const writes: Array<{ token: string; body: Record<string, unknown> }> = [];
     const reads: string[] = [];
     // Every API request is intercepted, including failures and writes: no test can mutate UTCLSDMAPI.

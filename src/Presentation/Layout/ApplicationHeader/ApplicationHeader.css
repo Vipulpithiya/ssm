@@ -21,6 +21,8 @@
     width: 36px;
     height: 36px;
     flex: 0 0 36px;
+    border: 1px solid var(--app-border-color);
+    border-radius: 50%;
 }
 
 .application-header__title {
@@ -47,8 +49,6 @@
 }
 
 .application-header__content .application-header__branch-trigger {
-    /* Hidden on every screen size; remove this line to show the branch switcher again. */
-    display: none;
     width: clamp(136px, 24vw, 300px);
     flex: 0 1 auto;
 }
@@ -78,7 +78,6 @@
     white-space: nowrap;
 }
 
-.application-header__branch-copy small,
 .application-header__dropdown-copy small {
     color: var(--app-text-muted);
     font-size: 11px;
@@ -92,7 +91,7 @@
 }
 
 .application-header__content .application-header__user-trigger {
-    max-width: 215px;
+    max-width: 260px;
 }
 
 .application-header__avatar {
@@ -110,7 +109,7 @@
 .application-header__branch-menu,
 .application-header__account-menu {
     max-width: calc(100vw - 16px);
-    max-height: min(68dvh, 440px);
+    max-height: min(calc(100dvh - var(--app-shell-header-height) - 16px), 520px);
     overflow: auto;
 }
 
@@ -130,8 +129,7 @@
         padding: 0;
     }
 
-    .application-header__user-name,
-    .application-header__user-trigger > .application-header__chevron {
+    .application-header__user-name {
         display: none;
     }
 }
@@ -142,6 +140,13 @@
         padding-inline: 8px;
     }
 
+    /* Narrow enough to stay on screen from either edge of the branch button. */
+    .application-header__branch-menu {
+        width: 240px;
+    }
+
+    .application-header__title,
+    .application-header__spacer,
     .application-header__branch-trigger > .application-header__branch-icon {
         display: none;
     }

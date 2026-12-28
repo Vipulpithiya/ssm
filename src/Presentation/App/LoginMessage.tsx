@@ -4,7 +4,7 @@ import { AntDesignProvider } from "@/Presentation/Theme/AntDesignProvider";
 
 export interface LoginFeedback
 {
-    readonly kind: "success" | "warning" | "error";
+    readonly kind: "info" | "success" | "warning" | "error";
     readonly message: string;
 }
 

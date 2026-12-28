@@ -1,7 +1,7 @@
 import {
-    ApartmentOutlined, ClockCircleOutlined, DownOutlined, HomeOutlined, InfoCircleOutlined, KeyOutlined,
-    LogoutOutlined, MenuFoldOutlined, MenuUnfoldOutlined, QuestionCircleOutlined, SettingOutlined,
-    StarOutlined, ToolOutlined, UserOutlined,
+    ApartmentOutlined, ClockCircleOutlined, DownOutlined, FullscreenExitOutlined, FullscreenOutlined, HomeOutlined,
+    InfoCircleOutlined, KeyOutlined, LogoutOutlined, MenuFoldOutlined, MenuUnfoldOutlined, QuestionCircleOutlined,
+    SettingOutlined, StarOutlined, ToolOutlined, UserOutlined,
 } from "@ant-design/icons";
 import { Avatar, Button, Dropdown, type MenuProps } from "antd";
 import { useState } from "react";
@@ -27,7 +27,7 @@ export interface ApplicationHeaderProps
     readonly onToggleNavigation: () => void;
 }
 
-const AccountItems: MenuProps["items"] = [
+const AccountItems: NonNullable<MenuProps["items"]> = [
     { key: "/profile", label: "Profile", icon: <UserOutlined aria-hidden="true" /> },
     { key: "/favorite-menus", label: "Favorite Menus", icon: <StarOutlined aria-hidden="true" /> },
     { key: "/change-password", label: "Change Password", icon: <KeyOutlined aria-hidden="true" /> },
@@ -41,6 +41,27 @@ const AccountItems: MenuProps["items"] = [
     { key: "logout-divider", type: "divider" },
     { key: "logout", label: "Logout", icon: <LogoutOutlined aria-hidden="true" />, danger: true },
 ];
+
+function toggleFullscreen(): void
+{
+    const change = document.fullscreenElement === null ? document.documentElement.requestFullscreen() : document.exitFullscreen();
+    // The browser may refuse; the page then simply stays as it is.
+    change.catch(() => undefined);
+}
+
+function getFullscreenItems(): NonNullable<MenuProps["items"]>
+{
+    if (!document.fullscreenEnabled) return [];
+    const active = document.fullscreenElement !== null;
+    return [
+        {
+            key: "fullscreen",
+            icon: active ? <FullscreenExitOutlined aria-hidden="true" /> : <FullscreenOutlined aria-hidden="true" />,
+            label: active ? "Exit full screen" : "Full screen",
+        },
+        { key: "fullscreen-divider", type: "divider" },
+    ];
+}
 
 /** Common authenticated application header. */
 export function ApplicationHeader(props: ApplicationHeaderProps): React.JSX.Element
@@ -121,8 +142,7 @@ export function ApplicationHeader(props: ApplicationHeaderProps): React.JSX.Elem
                     >
                         <ApartmentOutlined className="application-header__branch-icon" aria-hidden="true" />
                         <span className="application-header__branch-copy">
-                            <small>{props.switchingBranch ? "Switching branch" : "Branch"}</small>
-                            <strong>{currentBranch?.branchName ?? "—"}</strong>
+                            <strong>{props.switchingBranch ? "Switching branch…" : currentBranch?.branchName ?? "—"}</strong>
                         </span>
                         {canSwitchBranch ? <DownOutlined className="application-header__chevron" aria-hidden="true" /> : null}
                     </Button>
@@ -154,10 +174,15 @@ export function ApplicationHeader(props: ApplicationHeaderProps): React.JSX.Elem
                                     <small>{currentBranch?.branchName ?? ""}</small>
                                 </span>
                             ),
-                            children: AccountItems,
+                            children: [ ...getFullscreenItems(), ...AccountItems ],
                         } ],
                         onClick: ({ key }): void =>
                         {
+                            if (key === "fullscreen")
+                            {
+                                toggleFullscreen();
+                                return;
+                            }
                             if (key === "logout")
                             {
                                 props.onLogout();
@@ -177,11 +202,9 @@ export function ApplicationHeader(props: ApplicationHeaderProps): React.JSX.Elem
                         aria-label="Open account menu"
                         className="application-header__user-trigger"
                         title={props.displayName}
-                        type="text"
                     >
                         <Avatar aria-hidden="true" className="application-header__avatar" icon={<UserOutlined />} size={30} src={avatarUrl ?? undefined} />
                         <span className="application-header__user-name">{props.displayName}</span>
-                        <DownOutlined className="application-header__chevron" aria-hidden="true" />
                     </Button>
                 </Dropdown>
             </div>

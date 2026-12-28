@@ -4,6 +4,7 @@ import { AuthenticationProvider } from "@/Application/Authentication/Authenticat
 import { useAuthentication } from "@/Application/Authentication/UseAuthentication";
 import type { LoginFeedback } from "@/Presentation/App/LoginMessage";
 import type { LoginTarget } from "@/Presentation/Pages/Login/LoginPage";
+import { ForgotPasswordPath, LoginPath } from "./LoginLocation";
 import { LoginRoute } from "./LoginRoute";
 
 const AuthenticatedRouteLayout = lazy(() => import("./AuthenticatedRouteLayout").then(({ AuthenticatedRouteLayout }) => ({ default: AuthenticatedRouteLayout })));
@@ -24,7 +25,7 @@ function SessionRoutes({ onLoginFeedback, onLoginPage }: LoginFeedbackProps & { 
     {
         return <>
             <LoginRoute onFeedback={onLoginFeedback} onContinue={leaveLogin} />
-            {onLoginPage ? null : <Navigate replace to="/login" />}
+            {onLoginPage ? null : <Navigate replace to={LoginPath} />}
         </>;
     }
     return <Routes>
@@ -35,7 +36,9 @@ function SessionRoutes({ onLoginFeedback, onLoginPage }: LoginFeedbackProps & { 
 
 function RoutedSession({ onLoginFeedback }: LoginFeedbackProps): React.JSX.Element
 {
-    const onLoginPage = useMatch("/login") !== null;
+    const loginMatch = useMatch(LoginPath);
+    const forgotPasswordMatch = useMatch(ForgotPasswordPath);
+    const onLoginPage = loginMatch !== null || forgotPasswordMatch !== null;
     return <AuthenticationProvider sessionLoadingMode={onLoginPage ? "local" : undefined}>
         <SessionRoutes onLoginFeedback={onLoginFeedback} onLoginPage={onLoginPage} />
     </AuthenticationProvider>;

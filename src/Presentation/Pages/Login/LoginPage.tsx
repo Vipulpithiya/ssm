@@ -8,14 +8,18 @@ import { useAuthentication } from "@/Application/Authentication/UseAuthenticatio
 import { useLogin } from "@/Application/Authentication/UseLogin";
 import { useLoginPageContent } from "@/Application/Authentication/UseLoginPageContent";
 import { usePrewarmLoginContext } from "@/Application/Authentication/UsePrewarmLoginContext";
+import { useRememberedLogin } from "@/Application/Authentication/UseRememberedLogin";
 import type { BrandSettings, LoginCredentials } from "@/Domain/Authentication/Index";
 import type { LoginFeedback } from "@/Presentation/App/LoginMessage";
 import { AuthenticationShell } from "@/Presentation/ModelComponents/Controls/AuthenticationShell/AuthenticationShell";
 import { Spinner } from "@/Presentation/ModelComponents/Controls/Spinner/Spinner";
 import { ThemeToggle } from "@/Presentation/ModelComponents/ThemeToggle/ThemeToggle";
+import { ForgotPasswordPath, openPublicPage, useForgotPasswordLocation } from "@/Presentation/Routes/LoginLocation";
 import { AntDesignProvider } from "@/Presentation/Theme/AntDesignProvider";
 import { toImageDataUrl } from "@/Presentation/Utils/ImageDataUrl";
+import { LoginVersionText } from "./LoginVersion";
 
+const ForgotPasswordForm = lazy(() => import("./ForgotPasswordForm"));
 const LoginFooter = lazy(() => import("./LoginFooter"));
 const LoginHandoff = lazy(() => import("./LoginHandoff"));
 const LoginMessage = lazy(() => import("@/Presentation/App/LoginMessage"));
@@ -78,7 +82,7 @@ function useLoginSubmission(authentication: AuthenticationContextValue, locked: 
     const [ submitError, setSubmitError ] = useState<LoginFeedback | null>(null);
     const busy = isSubmitting || locked;
 
-    async function submit(credentials: LoginCredentials): Promise<void>
+    async function submit(credentials: LoginCredentials, onSuccess: () => void): Promise<void>
     {
         if (busy || submitting.current)
         {
@@ -94,6 +98,7 @@ function useLoginSubmission(authentication: AuthenticationContextValue, locked: 
             {
                 await authentication.initializeAsync();
             }
+            onSuccess();
             onFeedback({ kind: "success", message: result.message });
         }
         catch (error: unknown)
@@ -107,18 +112,20 @@ function useLoginSubmission(authentication: AuthenticationContextValue, locked: 
         }
     }
 
-    return { busy, isSubmitting, signingIn: isSubmitting || (locked && login.isSuccess), submit, submitError };
+    return { busy, isSubmitting, signingIn: isSubmitting || (locked && login.isSuccess), submit, submitError, showFeedback: setSubmitError };
 }
 
 function LoginScreen({ onFeedback, onContinue }: LoginPageProps): React.JSX.Element
 {
     const authentication = useAuthentication();
+    const forgotPassword = useForgotPasswordLocation();
     const locked = authentication.status === "loading" || authentication.status === "authenticated" || authentication.passwordChangeRequired;
     const content = useLoginPageContent(!locked);
     const submission = useLoginSubmission(authentication, locked, onFeedback);
     const leftImage = content.data?.page.leftImage ?? null;
     const logoSource = useMemo(() => toImageDataUrl(leftImage) ?? undefined, [ leftImage ]);
     const brand = content.isPlaceholderData ? undefined : content.data?.brand;
+    const promotionalText = brand?.promotionalText?.trim();
     const authError = authentication.error?.message;
     const degraded = content.data?.degraded === true;
     const sessionFailed = authentication.status === "error";
@@ -129,13 +136,23 @@ function LoginScreen({ onFeedback, onContinue }: LoginPageProps): React.JSX.Elem
         <AuthenticationShell
             actions={<ThemeToggle compact />}
             applicationName={ApplicationName}
-            description={brand?.promotionalText?.trim() || undefined}
-            footer={<LoginBrandFooter loading={!submission.busy && content.isFetching} brand={brand} />}
+            description={<>
+                {forgotPassword
+                    ? "Enter your login identifier. If the account is eligible, password-reset instructions will be sent to its registered email address."
+                    : "Use your user name, email address, or mobile number to continue."}
+                {promotionalText ? <div>{promotionalText}</div> : null}
+            </>}
+            footer={<>
+                <LoginBrandFooter loading={!submission.busy && content.isFetching} brand={brand} />
+                <div>{LoginVersionText}</div>
+            </>}
             headingId="login-title"
             logoSource={logoSource}
-            title="Sign in"
+            title={forgotPassword ? "Reset your password" : "Welcome back"}
         >
-            <LoginForm busy={submission.busy} onSubmit={submission.submit} />
+            {forgotPassword
+                ? <Suspense fallback={null}><ForgotPasswordForm disabled={submission.busy} onFeedback={submission.showFeedback} /></Suspense>
+                : <LoginForm busy={submission.busy} onSubmit={submission.submit} />}
         </AuthenticationShell>
         {feedback !== null ? <Suspense fallback={null}><LoginMessage feedback={feedback} /></Suspense> : null}
         {submission.signingIn ? <Spinner description="Signing in…" fullscreen /> : null}
@@ -143,7 +160,10 @@ function LoginScreen({ onFeedback, onContinue }: LoginPageProps): React.JSX.Elem
     </>;
 }
 
-function LoginForm({ busy, onSubmit }: { readonly busy: boolean; readonly onSubmit: (credentials: LoginCredentials) => Promise<void> }): React.JSX.Element
+function LoginForm({ busy, onSubmit }: {
+    readonly busy: boolean;
+    readonly onSubmit: (credentials: LoginCredentials, onSuccess: () => void) => Promise<void>;
+}): React.JSX.Element
 {
     const { token } = theme.useToken();
     const vertical = { display: "flex", flexDirection: "column" } as const;
@@ -152,6 +172,7 @@ function LoginForm({ busy, onSubmit }: { readonly busy: boolean; readonly onSubm
     const errorSlot = { display: "flex", alignItems: "center", height: token.paddingLG, minWidth: 0, lineHeight: 1 } as const;
     const errorText = { color: token.colorError, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } as const;
     const prewarmLoginContext = usePrewarmLoginContext();
+    const [ rememberedUser, rememberUser ] = useRememberedLogin();
     const [ errors, setErrors ] = useState<Partial<LoginCredentials>>({});
 
     function submitForm(event: FormEvent<HTMLFormElement>): void
@@ -170,7 +191,8 @@ function LoginForm({ busy, onSubmit }: { readonly busy: boolean; readonly onSubm
             document.getElementById(validation.user !== undefined ? "login-user" : "login-password")?.focus();
             return;
         }
-        void onSubmit(credentials);
+        const remember = fields.has("Remember_Me");
+        void onSubmit(credentials, () => rememberUser(remember ? credentials.user.trim() : null));
     }
 
     return <form aria-busy={busy} aria-label="Sign in" noValidate onSubmit={submitForm}>
@@ -183,6 +205,7 @@ function LoginForm({ busy, onSubmit }: { readonly busy: boolean; readonly onSubm
                         aria-invalid={errors.user ? true : undefined}
                         autoComplete="username"
                         autoFocus
+                        defaultValue={rememberedUser}
                         disabled={busy}
                         id="login-user"
                         maxLength={256}
@@ -221,6 +244,15 @@ function LoginForm({ busy, onSubmit }: { readonly busy: boolean; readonly onSubm
                 </div>
                 <div style={errorSlot}>
                     {errors.password ? <small id="login-password-error" role="alert" style={errorText} title={errors.password}>{errors.password}</small> : null}
+                </div>
+                <div style={{ alignItems: "center", display: "flex", flexWrap: "wrap", gap: token.paddingXS, justifyContent: "space-between", marginBottom: token.padding }}>
+                    {/* A native checkbox keeps the Login route inside its performance budget. */}
+                    <label style={{ alignItems: "center", display: "inline-flex", gap: token.paddingXS }}>
+                        <input defaultChecked={rememberedUser.length > 0} disabled={busy} name="Remember_Me"
+                            style={{ accentColor: token.colorPrimary, height: token.controlInteractiveSize, margin: 0, width: token.controlInteractiveSize }} type="checkbox" />
+                        {"Remember me on this device"}
+                    </label>
+                    <Button disabled={busy} htmlType="button" style={{ paddingInline: 0 }} type="link" onClick={(): void => openPublicPage(ForgotPasswordPath)}>{"Forgot password?"}</Button>
                 </div>
                 <Button aria-busy={busy} aria-label="Sign in" block disabled={busy} htmlType="submit"
                     icon={<ArrowRightOutlined aria-hidden="true" />} loading={busy} size="large" type="primary">

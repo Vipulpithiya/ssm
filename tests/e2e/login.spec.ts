@@ -47,7 +47,7 @@ test("Login shows a startup spinner, then loads branding in place", async ({ pag
     const bootstrapSpinner = bootstrap.locator('[aria-busy="true"]');
     const fullscreenSpinner = page.locator('[data-platform-loading="fullscreen"] [aria-busy="true"]');
     const brandingProgress = page.getByText("Loading branding…", { exact: true });
-    const heading = page.getByRole("heading", { name: "Sign in", exact: true });
+    const heading = page.getByRole("heading", { name: "Welcome back", exact: true });
     await prepareAnonymousLogin(page);
     await page.route("**/assets/index-*.js", async (route) =>
     {
@@ -160,7 +160,7 @@ test("anonymous Login is immediately interactive, validates locally and has no p
     });
 
     await page.goto("/UTCLSDM/login");
-    await expect(page.getByRole("heading", { name: "Sign in", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Welcome back", exact: true })).toBeVisible();
     await expect(page.getByText("Cradle Information Technologies Private Limited")).toBeVisible();
 
     const form = page.getByRole("form", { name: "Sign in" });
@@ -169,7 +169,7 @@ test("anonymous Login is immediately interactive, validates locally and has no p
     expect((await overview.boundingBox())?.width).toBeCloseTo(1008);
     expect((await form.boundingBox())?.width).toBeCloseTo(384);
     await expect(form).toHaveCSS("font-family", /Outfit Variable/u);
-    const fieldSizes = await form.locator("input").evaluateAll((fields) => fields.map((field) =>
+    const fieldSizes = await form.locator("input:not([type=checkbox])").evaluateAll((fields) => fields.map((field) =>
         (field.closest(".ant-input-affix-wrapper") ?? field).getBoundingClientRect().height));
     expect(fieldSizes).toHaveLength(2);
     expect(Math.abs(fieldSizes[0] - fieldSizes[1])).toBeLessThan(2);
@@ -211,7 +211,7 @@ test("router accepts lowercase UTCLSDM base path casing", async ({ page }) =>
         window.dispatchEvent(new PopStateEvent("popstate"));
     });
 
-    await expect(page.getByRole("heading", { name: "Sign in", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Welcome back", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
 });
 
@@ -440,4 +440,64 @@ test("login does not wait indefinitely for unresponsive geolocation", async ({ p
     await expect.poll(() => receivedLogin, { timeout: 4_000 }).toBe(true);
     expect(Date.now() - started).toBeLessThan(4_000);
     await expect(page.getByRole("alert")).toContainText("Invalid login.");
+});
+
+test("Login shows the release, links to Forgot Password and keeps the remembered user after a failed sign-in", async ({ page }) =>
+{
+    await page.route("**/TESTAPI/**", route => route.fulfill({ status: 403, json: { message: "Unexpected test request" } }));
+    await page.route("https://api*.ipify.org/**", route => route.fulfill({ json: { ip: "203.0.113.10" } }));
+    await prepareAnonymousLogin(page);
+    await page.addInitScript(() => localStorage.setItem("utclsdm.login.remembered-user", "fixture-user"));
+    let loginRequests = 0;
+    await page.route("**/TESTAPI/api/Login/Authentication", async (route) =>
+    {
+        loginRequests += 1;
+        await route.fulfill({ json: { tables: {}, outputParameters: { ResultVal: 0, ResultMessage: "Password is incorrect." } } });
+    });
+    await page.goto("/UTCLSDM/login");
+
+    await expect(page.getByText("Use your user name, email address, or mobile number to continue.", { exact: true })).toBeVisible();
+    await expect(page.getByRole("contentinfo", { name: "Application information" })).toContainText("Version 1.0.0 · Build 20261228063456");
+    await expect(page.getByRole("textbox", { name: "User name, email, or mobile number" })).toHaveValue("fixture-user");
+    const remember = page.getByRole("checkbox", { name: "Remember me on this device" });
+    await expect(remember).toBeChecked();
+    await page.getByRole("button", { name: "Forgot password?" }).click();
+    await expect(page).toHaveURL(/\/ForgotPassword$/u);
+    await page.goBack();
+    await expect(page.getByRole("heading", { name: "Welcome back", exact: true })).toBeVisible();
+    expect(loginRequests).toBe(0);
+
+    // A failed sign-in must leave the remembered user unchanged.
+    await remember.uncheck();
+    await page.getByLabel("Password", { exact: true }).fill("FixturePassword123!");
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await expect(page.getByText("Invalid login.")).toBeVisible();
+    expect(loginRequests).toBe(1);
+    expect(await page.evaluate(() => localStorage.getItem("utclsdm.login.remembered-user"))).toBe("fixture-user");
+    expect(await page.evaluate(() => JSON.stringify({ ...localStorage }))).not.toContain("FixturePassword123!");
+});
+
+test("Forgot Password opens directly, validates, fits mobile and returns to Login", async ({ page }) =>
+{
+    const mutations: string[] = [];
+    page.on("request", request => { if (request.method() === "POST") mutations.push(request.url()); });
+    await prepareAnonymousLogin(page);
+    await page.setViewportSize({ height: 667, width: 375 });
+    await page.goto("/UTCLSDM/ForgotPassword");
+    await expect(page.getByRole("heading", { name: "Reset your password", exact: true })).toBeVisible();
+    await expect(page).toHaveURL(/\/ForgotPassword$/u);
+
+    const send = page.getByRole("button", { name: "Send reset instructions" });
+    await send.click();
+    await expect(page.getByRole("alert")).toHaveText("Enter your user name, email, or mobile number.");
+    await page.getByRole("textbox", { name: "User name, email, or mobile number" }).fill("fixture-user");
+    await expect(page.getByRole("alert")).toHaveCount(0);
+    await send.click();
+    await expect(page.getByText("Password reset by email is not available yet. Please contact your administrator.")).toBeVisible();
+    expect(mutations).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(667);
+
+    await page.getByRole("button", { name: "Back to sign in" }).click();
+    await expect(page).toHaveURL(/\/login$/u);
+    await expect(page.getByRole("heading", { name: "Welcome back", exact: true })).toBeVisible();
 });

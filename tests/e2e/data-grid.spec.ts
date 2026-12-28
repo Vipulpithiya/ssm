@@ -371,7 +371,7 @@ test("Roles and Users use one aligned full-width screen toolbar on forms and Dat
     await page.getByRole("textbox", { name: "Role description" }).focus();
     await expect(counts.filter({ visible: true })).toHaveText([ "0 / 60" ]);
     const branchSwitcher = page.locator(".application-header__branch-trigger");
-    await expect(branchSwitcher).toBeHidden();
+    await expect(branchSwitcher).toBeVisible();
     // Desktop shows icon and text; phones show only the icon.
     const actionLabels = page.locator(".common-toolbar__action .common-toolbar__label");
     await expect(page.locator(".common-toolbar__action svg")).toHaveCount(4);
@@ -429,7 +429,7 @@ test("Roles and Users use one aligned full-width screen toolbar on forms and Dat
         expect(right).toBeLessThanOrEqual(bar.x + bar.width);
     };
     await expectOneLine();
-    await expect(branchSwitcher).toBeHidden();
+    await expect(branchSwitcher).toBeVisible();
     const account = (await page.locator(".application-header__user-trigger").boundingBox())!;
     expect(account.x + account.width).toBeGreaterThan(370);
     if (process.env.DATAGRID_PREVIEW === "1") await page.screenshot({ path: "test-results/toolbar-mobile.png" });

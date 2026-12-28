@@ -1,5 +1,4 @@
 import { expect, test } from "@playwright/test";
-import { showBranchSwitcher } from "./branchSwitcher";
 
 const publicBrand = {
     outputParameters: {},
@@ -82,7 +81,6 @@ const homeActivity = { outputParameters: {}, tables: {
 
 test("complete frontend auth lifecycle remains stable without refresh", async ({ baseURL, context, page }) =>
 {
-    await showBranchSwitcher(context);
     // Keep the full session journey in one test on slower hosted runners.
     test.setTimeout(60_000);
     await context.grantPermissions([ "geolocation" ], { origin: baseURL });
@@ -422,7 +420,7 @@ test("complete frontend auth lifecycle remains stable without refresh", async ({
 
     await page.getByRole("button", { name: "Change current branch" }).click();
     await page.getByRole("menuitem", { name: /Second Branch/u }).click();
-    await expect(page.getByText(/TESTAPI returned branch 1 after selecting branch 2/u)).toBeVisible();
+    await expect(page.getByText(/UTCLSDMAPI returned branch 1 after selecting branch 2/u)).toBeVisible();
     expect(branchSwitchRequests).toBe(1);
     expect(sessionRequests).toBe(4);
     await expect(page.getByRole("button", { name: "Change current branch" })).toHaveAttribute("title", "Main Branch");
@@ -438,9 +436,9 @@ test("complete frontend auth lifecycle remains stable without refresh", async ({
 
     await page.getByRole("button", { name: "Open account menu" }).click();
     await expect(page.getByRole("menu", { name: "Account" }).getByRole("menuitem")).toHaveText([
-        "Profile", "Favorite Menus", "Change Password", "Preferences", "Login Activity", "Help", "Support", "About", "Logout",
+        "Full screen", "Profile", "Favorite Menus", "Change Password", "Preferences", "Login Activity", "Help", "Support", "About", "Logout",
     ]);
-    await expect(page.getByRole("separator")).toHaveCount(3);
+    await expect(page.getByRole("separator")).toHaveCount(4);
     await page.getByRole("menuitem", { name: "Change Password" }).click();
     await expect(page.getByText("Password Requirements")).toBeVisible();
     const centeredCard = await page.evaluate(() =>
@@ -596,4 +594,40 @@ test("Home shows session identity when Home initialization is unavailable", asyn
     await expect(page.getByText(/Some Home information is temporarily unavailable/u)).toBeVisible();
     await expect(page.getByRole("button", { name: "Go to Home" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Recent Open Menus" })).toBeVisible();
+});
+
+test("header lists branches beside Home and the account menu toggles full screen", async ({ page }) =>
+{
+    await page.addInitScript(() => localStorage.setItem("utclsdm.authentication.token", "existing-token"));
+    await page.route("**/TESTAPI/api/Login/Session/Initialize", async (route) => route.fulfill({ json: initializedSession }));
+    await page.route("**/TESTAPI/api/Login/Branch/Menu", async (route) => route.fulfill({ json: menuResponse }));
+    await page.route("**/TESTAPI/api/Login/Brand/Settings", async (route) => route.fulfill({ json: publicBrand }));
+    await page.route("**/TESTAPI/api/Home/Initialize", async (route) => route.fulfill({ json: homeInitialize }));
+    await page.route("**/TESTAPI/api/Home/Activity", async (route) => route.fulfill({ json: homeActivity }));
+    await page.goto("/UTCLSDM/");
+
+    const trigger = page.getByRole("button", { name: "Open account menu" });
+    const menu = page.getByRole("menu", { name: "Account" });
+    const branch = page.getByRole("button", { name: "Change current branch" });
+    await expect(branch).toHaveText("Main Branch");
+    const branchBox = (await branch.boundingBox())!;
+    expect(branchBox.x + branchBox.width).toBeLessThanOrEqual((await page.getByRole("button", { name: "Go to Home" }).boundingBox())!.x);
+    await branch.click();
+    await expect(page.getByRole("menu", { name: "Available branches" }).getByRole("menuitem")).toHaveText([ /Main Branch/u, /Second Branch/u ]);
+    if (process.env.HEADER_PREVIEW === "1") await page.screenshot({ path: "test-results/header-desktop.png" });
+    await page.keyboard.press("Escape");
+    await page.setViewportSize({ width: 375, height: 667 });
+    await branch.click();
+    const branches = page.getByRole("menu", { name: "Available branches" });
+    await expect.poll(async () => { const box = (await branches.boundingBox())!; return box.x >= 0 && box.x + box.width <= 375; }).toBe(true);
+    if (process.env.HEADER_PREVIEW === "1") await page.screenshot({ path: "test-results/header-mobile.png" });
+    await page.keyboard.press("Escape");
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await trigger.click();
+    await menu.getByRole("menuitem", { name: "Full screen", exact: true }).click();
+    await expect.poll(() => page.evaluate(() => document.fullscreenElement !== null)).toBe(true);
+    await expect(menu).toHaveCount(0);
+    await trigger.click();
+    await menu.getByRole("menuitem", { name: "Exit full screen" }).click();
+    await expect.poll(() => page.evaluate(() => document.fullscreenElement !== null)).toBe(false);
 });
