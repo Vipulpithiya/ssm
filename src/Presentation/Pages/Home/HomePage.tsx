@@ -2,12 +2,12 @@ import { useEffect, useState } from "react";
 import { useAuthentication } from "@/Application/Authentication/Index";
 import { useHomeColors, useHomeData, useHomeQuotes } from "@/Application/Home/Index";
 import { useMenus, useOpenMenu } from "@/Application/Navigation/Index";
-import type { AuthenticationSession } from "@/Domain/Authentication/Index";
 import { findMenuByCode } from "@/Domain/Navigation/Index";
 import type { HomeActivity, HomeShortcut, HomeSummary } from "@/Infrastructure/Home/HomeService";
 import { Button } from "@/Presentation/ModelComponents/Button/Button";
 import { DatabaseIcon } from "@/Presentation/ModelComponents/DatabaseIcon/DatabaseIcon";
 import { Message } from "@/Presentation/ModelComponents/Message/Message";
+import { TitledPageCard } from "@/Presentation/Pages/Shared/TitledPageCard";
 import { getProfilePictureUrl } from "@/Presentation/Utils/ProfileImage";
 import { formatRecentTime } from "@/Presentation/Utils/RelativeTime";
 import "./HomePage.css";
@@ -15,53 +15,6 @@ import "./HomePage.css";
 /* -------------------------------------------------------------------------- */
 /*                                 SVG ICONS                                  */
 /* -------------------------------------------------------------------------- */
-
-function MailIcon(): React.JSX.Element
-{
-    return (
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <rect width="20" height="16" x="2" y="4" rx="3" />
-            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-        </svg>
-    );
-}
-
-function PhoneIcon(): React.JSX.Element
-{
-    return (
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-        </svg>
-    );
-}
-
-function BuildingIcon(): React.JSX.Element
-{
-    return (
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" />
-            <path d="M6 12H4a2 2 0 0 0-2 2v8h4" />
-            <path d="M18 9h2a2 2 0 0 1 2 2v11h-4" />
-            <path d="M10 6h4" />
-            <path d="M10 10h4" />
-            <path d="M10 14h4" />
-            <path d="M10 18h4" />
-        </svg>
-    );
-}
-
-function IdBadgeIcon(): React.JSX.Element
-{
-    return (
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <rect width="18" height="14" x="3" y="6" rx="2" />
-            <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-            <circle cx="9" cy="13" r="2" />
-            <path d="M14 12h3" />
-            <path d="M14 15h2" />
-        </svg>
-    );
-}
 
 function ClockIcon(): React.JSX.Element
 {
@@ -275,31 +228,6 @@ function parseDeviceSummary(userAgent?: string | null): string | null
 /*                               HOME DASHBOARD                               */
 /* -------------------------------------------------------------------------- */
 
-function HomeQuickInfo({ summary, session }: {
-    readonly summary?: HomeSummary;
-    readonly session: AuthenticationSession | null;
-}): React.JSX.Element
-{
-    const branchName = session?.branches.find((branch) => branch.branchCode === session.branchCode)?.branchName;
-    const boxes = [
-        { key: "email", label: "Email", value: summary?.email || "—", tone: "primary", icon: <MailIcon /> },
-        { key: "mobile", label: "Mobile", value: summary?.mobile || "—", tone: "success", icon: <PhoneIcon /> },
-        { key: "branch", label: "Current Branch", value: branchName || "—", tone: "warning", icon: <BuildingIcon /> },
-        { key: "employee", label: "Employee Code", value: summary?.employeeCode || session?.employeeCode || "—", tone: "danger", icon: <IdBadgeIcon /> },
-    ];
-    return <div className="home-dashboard__stat-grid">
-        {boxes.map((box) => (
-            <article key={box.key} className={`home-dashboard__stat-card home-dashboard__stat-card--${box.tone}`}>
-                <div className="home-dashboard__stat-icon">{box.icon}</div>
-                <div className="home-dashboard__stat-body">
-                    <span className="home-dashboard__stat-label">{box.label}</span>
-                    <strong className="home-dashboard__stat-value" title={box.value}>{box.value}</strong>
-                </div>
-            </article>
-        ))}
-    </div>;
-}
-
 function HomeSecurity({ previousLogin, passwordChangedAt, pending, failed }: {
     readonly previousLogin: HomeActivity["previousLogin"] | undefined;
     readonly passwordChangedAt?: string | null;
@@ -414,7 +342,7 @@ export function HomePage(): React.JSX.Element
     const menus = useMenus();
     const home = useHomeData();
     const openMenu = useOpenMenu(menus.data ?? []);
-    const { quote, greetingSubtitle } = useHomeQuotes();
+    const { greetingSubtitle } = useHomeQuotes();
     const summary = home.summary.data;
     const activity = home.activity.data;
     const greeting = summary?.greeting || "Good Morning";
@@ -427,7 +355,7 @@ export function HomePage(): React.JSX.Element
         if (menus.data && findMenuByCode(menus.data, code)?.isLastLevel) openMenu(code);
     };
 
-    return <section className="home-dashboard">
+    return <TitledPageCard title="Home" icon={<DatabaseIcon name="HomeIcon" />}><div className="home-dashboard">
         {home.summary.isError ? <Message severity="warning">
             {"Some Home information is temporarily unavailable. You can still use your workspace."}
         </Message> : null}
@@ -444,13 +372,8 @@ export function HomePage(): React.JSX.Element
                     <p className="home-dashboard__hero-subtitle">{greetingSubtitle}</p>
                 </div>
             </div>
-            <div className="home-dashboard__hero-quote">
-                <span className="home-dashboard__hero-quote-mark" aria-hidden="true">{"“"}</span>
-                <blockquote>{quote}</blockquote>
-            </div>
         </header>
 
-        <HomeQuickInfo summary={summary} session={session} />
         <HomeSecurity previousLogin={activity?.previousLogin} passwordChangedAt={summary?.passwordChangedAt || session?.passwordChangedAt}
             pending={home.activity.isPending} failed={home.activity.isError} />
 
@@ -458,5 +381,5 @@ export function HomePage(): React.JSX.Element
             <HomeMenuPanel items={summary?.favorites ?? []} pending={home.summary.isPending} onOpen={openAuthorizedMenu} />
             <HomeMenuPanel recent items={activity?.recents ?? []} pending={home.activity.isPending} failed={home.activity.isError} onOpen={openAuthorizedMenu} />
         </div>
-    </section>;
+    </div></TitledPageCard>;
 }

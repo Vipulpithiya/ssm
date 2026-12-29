@@ -1,5 +1,5 @@
 /* Home dashboard in the AdminLTE style: navy welcome card, info-boxes, full-colour
-   security boxes and outline cards for Favourite / Recent menus. */
+   security boxes and plain cards for Favourite / Recent menus. */
 .home-dashboard {
     --hd-radius: 10px;
 
@@ -7,8 +7,7 @@
     width: 100%;
     flex-direction: column;
     gap: 16px;
-    margin: 0 auto;
-    padding-bottom: 8px;
+    padding: 16px 18px 18px;
 }
 
 /* ==========================================================================
@@ -131,108 +130,8 @@
     font-size: 13.5px;
 }
 
-.home-dashboard__hero-quote {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    max-width: 440px;
-    gap: 10px;
-    padding: 14px 18px;
-    border: 1px solid rgb(255 255 255 / 18%);
-    border-radius: var(--hd-radius);
-    background: rgb(255 255 255 / 10%);
-    backdrop-filter: blur(4px);
-}
-
-.home-dashboard__hero-quote-mark {
-    color: #fbbf24;
-    font-size: 40px;
-    font-weight: 700;
-    line-height: 0.9;
-}
-
-.home-dashboard__hero-quote blockquote {
-    margin: 0;
-    color: rgb(255 255 255 / 92%);
-    font-size: 13.5px;
-    font-style: italic;
-    line-height: 1.55;
-}
-
 /* ==========================================================================
-   2. INFO BOXES
-   ========================================================================== */
-.home-dashboard__stat-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
-}
-
-.home-dashboard__stat-card {
-    --tone: #0d6efd;
-
-    display: flex;
-    min-width: 0;
-    min-height: 82px;
-    align-items: center;
-    gap: 14px;
-    padding: 12px;
-    border-radius: var(--hd-radius);
-    background: var(--app-surface);
-    box-shadow: var(--app-card-shadow);
-    transition: box-shadow 0.2s ease, transform 0.2s ease;
-}
-
-.home-dashboard__stat-card:hover {
-    box-shadow: var(--app-card-shadow-hover);
-    transform: translateY(-2px);
-}
-
-.home-dashboard__stat-card--primary { --tone: #0d6efd; }
-.home-dashboard__stat-card--success { --tone: #198754; }
-.home-dashboard__stat-card--warning { --tone: #f59e0b; }
-.home-dashboard__stat-card--danger { --tone: #dc3545; }
-
-.home-dashboard__stat-icon {
-    display: grid;
-    width: 58px;
-    height: 58px;
-    flex: 0 0 58px;
-    place-items: center;
-    border-radius: 8px;
-    color: #fff;
-    background: var(--tone);
-    box-shadow: 0 4px 12px color-mix(in srgb, var(--tone) 32%, transparent);
-}
-
-.home-dashboard__stat-icon svg {
-    width: 26px;
-    height: 26px;
-}
-
-.home-dashboard__stat-body {
-    display: grid;
-    min-width: 0;
-    gap: 3px;
-}
-
-.home-dashboard__stat-label {
-    color: var(--app-text-muted);
-    font-size: 12.5px;
-    font-weight: 500;
-}
-
-.home-dashboard__stat-value {
-    overflow: hidden;
-    color: var(--app-text);
-    font-size: 15px;
-    font-weight: 700;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-/* ==========================================================================
-   3. SECURITY (full-colour info boxes)
+   2. SECURITY (full-colour info boxes)
    ========================================================================== */
 .home-dashboard__security-grid {
     display: grid;
@@ -319,7 +218,7 @@
 }
 
 /* ==========================================================================
-   4. MENU CARDS
+   3. MENU CARDS
    ========================================================================== */
 .home-dashboard__menus-grid {
     display: grid;
@@ -333,7 +232,6 @@
 
     min-width: 0;
     overflow: hidden;
-    border-top: 3px solid var(--tone);
     border-radius: var(--hd-radius);
     background: var(--app-surface);
     box-shadow: var(--app-card-shadow);
@@ -523,22 +421,7 @@
 /* ==========================================================================
    RESPONSIVE
    ========================================================================== */
-@media (max-width: 1200px) {
-    .home-dashboard__stat-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
 @media (max-width: 900px) {
-    .home-dashboard__hero {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .home-dashboard__hero-quote {
-        max-width: none;
-    }
-
     .home-dashboard__security-grid,
     .home-dashboard__menus-grid {
         grid-template-columns: minmax(0, 1fr);
@@ -548,6 +431,7 @@
 @media (max-width: 560px) {
     .home-dashboard {
         gap: 12px;
+        padding: 12px;
     }
 
     .home-dashboard__hero {
@@ -558,21 +442,6 @@
         width: 60px;
         height: 60px;
         flex-basis: 60px;
-    }
-
-    .home-dashboard__stat-grid {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 10px;
-    }
-
-    .home-dashboard__stat-card {
-        min-height: 70px;
-    }
-
-    .home-dashboard__stat-icon {
-        width: 46px;
-        height: 46px;
-        flex-basis: 46px;
     }
 
     .home-dashboard__item-time {

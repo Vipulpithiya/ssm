@@ -3,11 +3,9 @@ import { useMemo } from "react";
 
 interface HomeQuotesData
 {
-    readonly welcomeBanner?: readonly string[];
     readonly greeting?: readonly string[];
 }
 
-const DefaultQuote = "Small steps every day lead to big results.";
 const DefaultGreetingSubtitle = "Wishing you a productive and successful day!";
 
 function pickRandom(items?: readonly string[], fallback = ""): string
@@ -20,8 +18,8 @@ function pickRandom(items?: readonly string[], fallback = ""): string
     return items[index] ?? fallback;
 }
 
-/** Fetches editable quotes from public/quotes.json and returns a random selection per page visit. */
-export function useHomeQuotes(): { readonly quote: string; readonly greetingSubtitle: string }
+/** Fetches editable greetings from public/quotes.json and returns a random one per page visit. */
+export function useHomeQuotes(): { readonly greetingSubtitle: string }
 {
     const { data } = useQuery<HomeQuotesData>({
         queryKey: [ "home", "quotes" ],
@@ -38,8 +36,7 @@ export function useHomeQuotes(): { readonly quote: string; readonly greetingSubt
         refetchOnWindowFocus: false,
     });
 
-    const quote = useMemo(() => pickRandom(data?.welcomeBanner, DefaultQuote), [ data ]);
     const greetingSubtitle = useMemo(() => pickRandom(data?.greeting, DefaultGreetingSubtitle), [ data ]);
 
-    return { quote, greetingSubtitle };
+    return { greetingSubtitle };
 }

@@ -174,6 +174,13 @@ function LoginForm({ busy, onSubmit }: {
     const prewarmLoginContext = usePrewarmLoginContext();
     const [ rememberedUser, rememberUser ] = useRememberedLogin();
     const [ errors, setErrors ] = useState<Partial<LoginCredentials>>({});
+    const signInButton = useRef<HTMLButtonElement>(null);
+
+    // A disabled button cannot take focus, so wait until the form is ready.
+    useEffect(() =>
+    {
+        if (!busy) signInButton.current?.focus();
+    }, [ busy ]);
 
     function submitForm(event: FormEvent<HTMLFormElement>): void
     {
@@ -204,7 +211,6 @@ function LoginForm({ busy, onSubmit }: {
                         aria-describedby={errors.user ? "login-user-error" : undefined}
                         aria-invalid={errors.user ? true : undefined}
                         autoComplete="username"
-                        autoFocus
                         defaultValue={rememberedUser}
                         disabled={busy}
                         id="login-user"
@@ -254,7 +260,7 @@ function LoginForm({ busy, onSubmit }: {
                     </label>
                     <Button disabled={busy} htmlType="button" style={{ paddingInline: 0 }} type="link" onClick={(): void => openPublicPage(ForgotPasswordPath)}>{"Forgot password?"}</Button>
                 </div>
-                <Button aria-busy={busy} aria-label="Sign in" block disabled={busy} htmlType="submit"
+                <Button aria-busy={busy} aria-label="Sign in" block disabled={busy} htmlType="submit" ref={signInButton}
                     icon={<ArrowRightOutlined aria-hidden="true" />} loading={busy} size="large" type="primary">
                     {"Sign in"}
                 </Button>
