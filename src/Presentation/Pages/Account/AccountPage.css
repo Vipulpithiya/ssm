@@ -1198,6 +1198,21 @@
     border-color: var(--app-border-color);
 }
 
+.account-page__favorite-option--disabled,
+.account-page__favorite-option--disabled label {
+    cursor: not-allowed;
+}
+
+.account-page__favorite-option--disabled:hover {
+    border-color: transparent;
+    background: transparent;
+}
+
+.account-page__favorite-option--disabled .account-page__favorite-meta,
+.account-page__favorite-option--disabled .account-page__favorite-star {
+    opacity: 0.45;
+}
+
 .account-page__favorite-option--selected {
     border-color: color-mix(in srgb, var(--acct-accent) 30%, transparent);
     background: color-mix(in srgb, var(--acct-accent) 7%, var(--app-surface));

@@ -13,6 +13,8 @@ import { showOperationResult } from "@/Presentation/ModelComponents/OperationDia
 import { TextBox } from "@/Presentation/ModelComponents/TextBox/TextBox";
 import "./AccountPage.css";
 
+const MaximumFavorites = 5;
+
 interface FavoriteEditorProps
 {
     readonly menus: readonly MenuNode[];
@@ -53,11 +55,14 @@ function FavoriteEditor({ menus, initialCodes, pending, onSave }: FavoriteEditor
         return fullPath.toLocaleLowerCase().includes(filter);
     }), [ allowed, ancestorPathByCode, filter ]);
     const changed = selected.join("|") !== original.join("|");
+    const limitReached = selected.length >= MaximumFavorites;
+    // Favorites saved before the limit existed can exceed it; the user chooses which ones to remove.
+    const overLimit = selected.length > MaximumFavorites;
 
     const toggle = (code: string, checked: boolean): void =>
     {
         setSelected((current) => checked
-            ? current.includes(code) ? current : [ ...current, code ]
+            ? current.includes(code) || current.length >= MaximumFavorites ? current : [ ...current, code ]
             : current.filter((value) => value !== code));
     };
     const move = (index: number, offset: number): void =>
@@ -81,27 +86,40 @@ function FavoriteEditor({ menus, initialCodes, pending, onSave }: FavoriteEditor
                     <div className="account-page__panel-title">
                         <div>
                             <h3>{"Available menus"}</h3>
-                            <p className="account-page__hint">{"Tick the screens you open most often."}</p>
+                            <p className="account-page__hint">{`Tick up to ${MaximumFavorites} screens you open most often.`}</p>
                         </div>
                         <span className="account-page__panel-count">{`${allowed.length} screens`}</span>
                     </div>
                     <TextBox hideLabel label="Search menus" value={search} onChange={setSearch} />
+                    {limitReached ? (
+                        <Message severity="warning">
+                            {overLimit
+                                ? `Only ${MaximumFavorites} favorites are allowed. Remove ${selected.length - MaximumFavorites} to save your changes.`
+                                : `Maximum limit reached (${MaximumFavorites}/${MaximumFavorites}). Remove a favorite to select another.`}
+                        </Message>
+                    ) : null}
                 </div>
                 <div className="account-page__favorite-list" aria-label="Available menus">
                     {visible.map((menu) => {
                         const path = ancestorPathByCode.get(menu.code);
                         const isSelected = selectedCodes.has(menu.code);
+                        const blocked = limitReached && !isSelected;
+                        const optionClassName = [
+                            "account-page__favorite-option",
+                            isSelected ? "account-page__favorite-option--selected" : "",
+                            blocked ? "account-page__favorite-option--disabled" : "",
+                        ].filter(Boolean).join(" ");
                         const checkboxId = `${inputId}-${menu.code}`;
                         return (
                             <div
-                                className={isSelected ? "account-page__favorite-option account-page__favorite-option--selected" : "account-page__favorite-option"}
+                                className={optionClassName}
                                 key={menu.code}
                             >
                                 <div className="account-page__favorite-checkbox">
                                     <CheckBox
                                         ariaLabel={menu.name}
                                         checked={isSelected}
-                                        disabled={pending}
+                                        disabled={pending || blocked}
                                         id={checkboxId}
                                         onChange={(checked): void => toggle(menu.code, checked)}
                                     />
@@ -121,13 +139,13 @@ function FavoriteEditor({ menus, initialCodes, pending, onSave }: FavoriteEditor
                 <div className="account-page__panel-header">
                     <div className="account-page__panel-title">
                         <div>
-                            <h3>{`Selected favorites (${selected.length})`}</h3>
+                            <h3>{`Selected Favorites (${selected.length}/${MaximumFavorites})`}</h3>
                             <p className="account-page__hint">{"Use the arrows to set the order shown on Home."}</p>
                         </div>
                     </div>
                     <div className="account-page__chosen-header-bar">
                         <span className="account-page__chosen-header-text">{"Order on Home (Top to Bottom)"}</span>
-                        <span className="account-page__chosen-header-badge">{`${selected.length} selected`}</span>
+                        <span className="account-page__chosen-header-badge">{limitReached ? "Limit reached" : `Maximum ${MaximumFavorites}`}</span>
                     </div>
                 </div>
                 <div className="account-page__chosen-list" aria-label="Selected favorites">
@@ -168,7 +186,7 @@ function FavoriteEditor({ menus, initialCodes, pending, onSave }: FavoriteEditor
                     <Button
                         variant="filled"
                         icon={<SaveIcon aria-hidden="true" />}
-                        disabled={!changed}
+                        disabled={!changed || overLimit}
                         isLoading={pending}
                         onClick={(): void => onSave(selected.map((code, index) => ({
                             Login_Favorite_Menu_Code: code,

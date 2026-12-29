@@ -195,6 +195,49 @@ test("Favorite Menus saves ordered authorized codes and shows the server's respo
     ] });
 });
 
+for (const savedCount of [ 4, 6 ])
+{
+    test(`Favorite Menus enforces the maximum of five with ${savedCount} saved`, async ({ page }) =>
+    {
+        await prepareAccount(page);
+        const codes = [ 1, 2, 3, 4, 5, 6, 7 ].map((number) => `01010${number}`);
+        await page.route("**/TESTAPI/api/Login/Branch/Menu", async (route) => route.fulfill({ json: { outputParameters: {}, tables: {
+            Login_Branch_Menus: [
+                { Menu_Code: "01", Menu_Name: "Masters", Menu_Parent_Code: null, Menu_Is_Last_Level: false, Menu_Sort_Order: "1" },
+                ...codes.map((code, index) => ({ Menu_Code: code, Menu_Name: `Screen ${index + 1}`, Menu_Parent_Code: "01", Menu_Is_Last_Level: true, Menu_Sort_Order: `${index + 1}` })),
+            ],
+            Login_Branch_Menus_Actions: codes.map((code) => ({ Menu_Code: code, Action_Code: "01", Action_Name: "View", Menu_Action_Route: `DataGrid?QString=${code}-04` })),
+        } } }));
+        await page.route("**/TESTAPI/api/Profile/Favorite-Menus", async (route) => route.fulfill({ json: { outputParameters: {}, tables: {
+            Favorite_Menus: codes.slice(0, savedCount).map((code, index) => ({ Login_Favorite_Menu_Code: code, Login_Favorite_Sort_Order: index + 1 })),
+        } } }));
+        await page.goto("/UTCLSDM/favorite-menus");
+        await expect(page.getByRole("heading", { name: `Selected Favorites (${savedCount}/5)` })).toBeVisible();
+        const update = page.getByRole("button", { name: "Update", exact: true });
+        if (savedCount === 4)
+        {
+            await expect(page.getByText("Limit reached", { exact: true })).toHaveCount(0);
+            await page.getByRole("checkbox", { name: "Screen 5" }).check();
+        }
+        else
+        {
+            await page.getByRole("button", { name: "Move Screen 1 down" }).click();
+            await expect(update).toBeDisabled();
+            await expect(page.getByText("Only 5 favorites are allowed. Remove 1 to save your changes.")).toBeVisible();
+            await page.getByRole("button", { name: "Remove Screen 6" }).click();
+        }
+        await expect(page.getByRole("heading", { name: "Selected Favorites (5/5)" })).toBeVisible();
+        await expect(page.getByText("Limit reached", { exact: true })).toBeVisible();
+        await expect(page.getByText(/^Maximum limit reached/u)).toBeVisible();
+        await expect(update).toBeEnabled();
+        await expect(page.getByRole("checkbox", { name: "Screen 7" })).toBeDisabled();
+        await expect(page.getByRole("checkbox", { name: "Screen 1" })).toBeEnabled();
+        await page.screenshot({ path: test.info().outputPath("limit.png") });
+        await page.getByRole("checkbox", { name: "Screen 1" }).uncheck();
+        await expect(page.getByRole("checkbox", { name: "Screen 7" })).toBeEnabled();
+    });
+}
+
 test("Login Activity shows read-only API history and filters without writes", async ({ page }) =>
 {
     await prepareAccount(page);
