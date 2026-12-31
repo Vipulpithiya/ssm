@@ -234,7 +234,7 @@
     overflow: hidden;
     border-radius: var(--hd-radius);
     background: var(--app-surface);
-    box-shadow: var(--app-card-shadow);
+    box-shadow: 0 0 0 1px var(--app-border-strong), var(--app-shadow-small);
 }
 
 .home-dashboard__menu-panel--warning { --tone: #f59e0b; }
@@ -247,7 +247,7 @@
     justify-content: space-between;
     gap: 12px;
     padding: 8px 12px 8px 18px;
-    border-bottom: 1px solid var(--app-border-color);
+    border-bottom: 1px solid var(--app-border-strong);
 }
 
 .home-dashboard__panel-title-wrap {
@@ -345,7 +345,7 @@
     left: 64px;
     height: 1px;
     content: "";
-    background: var(--app-border-color);
+    background: var(--app-border-strong);
 }
 
 .home-dashboard .home-dashboard__menu-item:hover,
