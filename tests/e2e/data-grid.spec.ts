@@ -317,7 +317,7 @@ test("Users shares the card footer and saves validated details, and role assignm
     await expect(displayName).toHaveValue(userDetails.Login_Display_Name);
     await expect(footer.getByRole("status")).toHaveText("Unchanged");
     await displayName.fill("Temporary name");
-    await expect(footer.getByRole("status")).toHaveText("Modified");
+    await expect(footer.getByRole("status")).toHaveText("Unsaved changes");
     await footer.getByRole("button", { name: "Reset", exact: true }).click();
     await expect(displayName).toHaveValue(userDetails.Login_Display_Name);
     await expect(form.getByRole("checkbox", { name: "User (STAR)", exact: true })).toBeChecked();
@@ -330,7 +330,7 @@ test("Users shares the card footer and saves validated details, and role assignm
     await expect(displayName).toHaveValue("Updated User");
     await expect(footer.getByRole("status")).toHaveText("Saved");
     await displayName.fill("Another change");
-    await expect(footer.getByRole("status")).toHaveText("Modified");
+    await expect(footer.getByRole("status")).toHaveText("Unsaved changes");
     await footer.getByRole("button", { name: "Reset", exact: true }).click();
     await expect(displayName).toHaveValue("Updated User");
     await expect(footer.getByRole("status")).toHaveText("Saved");
@@ -543,6 +543,11 @@ test("User, Password Reset and manager-configured menus use both generic endpoin
     expect(roleBox.y).toBeGreaterThanOrEqual(detailsBox.y + detailsBox.height);
     expect(menuBox.y).toBeCloseTo(roleBox.y);
     expect(menuBox.x).toBeGreaterThan(roleBox.x + roleBox.width);
+    // The page box fills the workspace down to the footer, with Update and Reset visible.
+    const workspaceBox = (await page.locator(".application-shell__content").boundingBox())!;
+    const pageBox = (await page.locator(".screen-page--user-form").boundingBox())!;
+    expect(workspaceBox.y + workspaceBox.height - pageBox.y - pageBox.height).toBeLessThanOrEqual(24);
+    await expect(page.locator(".screen-page--user-form .form-footer")).toBeInViewport({ ratio: 1 });
     if (process.env.DATAGRID_PREVIEW === "1") await page.screenshot({ path: "test-results/user-form-preview.png" });
     const roleCards = roleAssignment.locator(".user-master__role");
     await expect(roleCards).toHaveCount(roleNames.length);
@@ -722,6 +727,36 @@ test("generic pager changes actual displayed rows for large datasets and selecte
     await pages.getByRole("button", { name: "Page 1", exact: true }).click();
     await expect(page.getByText("Record 36").last()).toBeVisible();
     expect(requests).toContain("EXECUTE:801001-01:801001-01");
+});
+
+test("a short DataGrid still fills the workspace, with its pager at the bottom", async ({ page }) =>
+{
+    await prepare(page, []);
+    for (const size of [ { width: 1920, height: 900 }, { width: 1366, height: 650 }, { width: 390, height: 844 } ])
+    {
+        await page.setViewportSize(size);
+        await page.goto("/UTCLSDM/menu/010901");
+        await expect(page.getByText("Cash Ledger").last()).toBeVisible();
+        const gaps = await page.evaluate(() =>
+        {
+            const workspace = document.querySelector<HTMLElement>(".application-shell__content")!;
+            const bottom = (selector: string): number => document.querySelector(selector)!.getBoundingClientRect().bottom;
+            const padding = Number.parseFloat(getComputedStyle(workspace).paddingBottom);
+            return {
+                card: workspace.getBoundingClientRect().bottom - padding - bottom(".screen-page--data-grid"),
+                pager: bottom(".screen-page--data-grid") - bottom('nav[aria-label="Pages"]'),
+                overflow: workspace.scrollHeight - workspace.clientHeight,
+                // The horizontal scrollbar belongs to the table area, which must reach the pager row.
+                table: document.querySelector("[data-grid-viewport]") === null ? 0
+                    : document.querySelector('nav[aria-label="Pages"]')!.parentElement!.getBoundingClientRect().top - bottom("[data-grid-viewport]"),
+            };
+        });
+        expect(Math.abs(gaps.table)).toBeLessThanOrEqual(1);
+        expect(Math.abs(gaps.card)).toBeLessThanOrEqual(1);
+        expect(gaps.pager).toBeGreaterThanOrEqual(0);
+        expect(gaps.pager).toBeLessThanOrEqual(32);
+        expect(gaps.overflow).toBeLessThanOrEqual(0);
+    }
 });
 
 test("large DataGrid scrolls inside its table body, keeping page, toolbar and pager fixed", async ({ page }) =>

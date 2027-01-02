@@ -36,6 +36,27 @@ async function prepareAccount(page: Page): Promise<void>
     await page.route("**/TESTAPI/api/Home/Activity", async (route) => route.fulfill({ json: { tables: { Home_Previous_Login: [], Home_Recent_Menus: [] }, outputParameters: {} } }));
 }
 
+/** Save/Update, then Reset, then the Unsaved changes badge, on one line. */
+async function expectStandardFooter(page: Page, name: string): Promise<void>
+{
+    const footer = page.locator(".form-footer");
+    const badge = footer.getByRole("status");
+    await expect(footer.getByRole("button")).toHaveText([ "Update", "Reset" ]);
+    await expect(badge).toHaveText("Unsaved changes");
+    for (const [ width, height ] of [ [ 390, 844 ], [ 1280, 720 ] ] as const)
+    {
+        await page.setViewportSize({ width, height });
+        await footer.scrollIntoViewIfNeeded();
+        const update = (await footer.getByRole("button", { name: "Update", exact: true }).boundingBox())!;
+        const reset = (await footer.getByRole("button", { name: "Reset", exact: true }).boundingBox())!;
+        const status = (await badge.boundingBox())!;
+        expect(update.x + update.width).toBeLessThan(reset.x);
+        expect(reset.x + reset.width).toBeLessThan(status.x);
+        expect(status.y + status.height / 2).toBeCloseTo(update.y + update.height / 2, 0);
+        if (process.env.PROFILE_PREVIEW === "1") await page.screenshot({ path: `test-results/${name}-footer-${width}.png` });
+    }
+}
+
 test("Profile loads existing values, keeps the API picture, rejects failed business saves and refreshes on success", async ({ page }) =>
 {
     await prepareAccount(page);
@@ -65,7 +86,7 @@ test("Profile loads existing values, keeps the API picture, rejects failed busin
     await expect(failure).toBeVisible();
     await expect(failure.locator("strong.operation-dialog__value")).toHaveText("test@example.org");
     await expect(failure.locator("strong.operation-dialog__value")).toHaveCSS("font-weight", "700");
-    await expect(page.locator(".account-page__surface").getByText("Email already exists.")).toHaveCount(0);
+    await expect(page.locator(".account-page--profile").getByText("Email already exists.")).toHaveCount(0);
     await failure.getByRole("button", { name: "OK" }).click();
     await expect(name).toHaveValue("Updated User");
     await page.getByRole("button", { name: "Update", exact: true }).click();
@@ -141,6 +162,7 @@ test("Profile image upload sends file metadata then saves the Profile", async ({
         buffer: Buffer.from(pngUrl.split(",")[1]!, "base64"),
     });
     await expect(page.getByRole("img", { name: "Profile preview" })).toHaveAttribute("src", /^blob:/u);
+    await expectStandardFooter(page, "profile");
     await expect(page.getByRole("button", { name: "Update", exact: true })).toBeEnabled();
     await page.getByRole("button", { name: "Update", exact: true }).click();
     const success = page.getByRole("dialog", { name: "Photo saved.", exact: true });
@@ -184,6 +206,7 @@ test("Favorite Menus saves ordered authorized codes and shows the server's respo
     await expect(page.getByRole("heading", { name: "Favorite Menus" })).toBeVisible();
     await page.getByRole("checkbox", { name: "Brand" }).check();
     await page.getByRole("button", { name: "Move Brand up" }).click();
+    await expectStandardFooter(page, "favorites");
     await page.getByRole("button", { name: "Update", exact: true }).click();
     const success = page.getByRole("dialog", { name: "Favorites saved by API.", exact: true });
     await expect(success).toBeVisible();
@@ -212,7 +235,7 @@ for (const savedCount of [ 4, 6 ])
             Favorite_Menus: codes.slice(0, savedCount).map((code, index) => ({ Login_Favorite_Menu_Code: code, Login_Favorite_Sort_Order: index + 1 })),
         } } }));
         await page.goto("/UTCLSDM/favorite-menus");
-        await expect(page.getByRole("heading", { name: `Selected Favorites (${savedCount}/5)` })).toBeVisible();
+        await expect(page.getByText(`${savedCount}/5`, { exact: true })).toBeVisible();
         const update = page.getByRole("button", { name: "Update", exact: true });
         if (savedCount === 4)
         {
@@ -226,7 +249,7 @@ for (const savedCount of [ 4, 6 ])
             await expect(page.getByText("Only 5 favorites are allowed. Remove 1 to save your changes.")).toBeVisible();
             await page.getByRole("button", { name: "Remove Screen 6" }).click();
         }
-        await expect(page.getByRole("heading", { name: "Selected Favorites (5/5)" })).toBeVisible();
+        await expect(page.getByText("5/5", { exact: true })).toBeVisible();
         await expect(page.getByText("Limit reached", { exact: true })).toBeVisible();
         await expect(page.getByText(/^Maximum limit reached/u)).toBeVisible();
         await expect(update).toBeEnabled();

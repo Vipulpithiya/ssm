@@ -1,19 +1,51 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useDeferredValue, useId, useMemo, useState } from "react";
-import { ArrowDownOutlined as ArrowDownIcon, ArrowUpOutlined as ArrowUpIcon, CloseOutlined as CloseIcon, ReloadOutlined as RefreshIcon, SaveOutlined as SaveIcon, StarFilled as StarFilledIcon } from "@ant-design/icons";
+import { useDeferredValue, useId, useMemo, useState, type ReactNode } from "react";
+import { AppstoreOutlined as MenuIcon, ArrowDownOutlined as ArrowDownIcon, ArrowUpOutlined as ArrowUpIcon, CloseOutlined as CloseIcon, StarFilled as StarFilledIcon } from "@ant-design/icons";
 import { useAuthentication } from "@/Application/Authentication/Index";
+import { useHomeColors } from "@/Application/Home/Index";
 import { errorOperationResult } from "@/Infrastructure/Api/OperationResult";
 import { useMenus } from "@/Application/Navigation/Index";
 import { flattenMenus, type MenuNode } from "@/Domain/Navigation/Index";
 import { profileService, type FavoriteMenuUpdateRow } from "@/Infrastructure/Profile/ProfileService";
 import { Button } from "@/Presentation/ModelComponents/Button/Button";
 import { CheckBox } from "@/Presentation/ModelComponents/CheckBox/CheckBox";
+import { renderDatabaseIcon } from "@/Presentation/ModelComponents/DatabaseIcon/DatabaseIcon";
+import { FormFooter } from "@/Presentation/ModelComponents/FormFooter/FormFooter";
 import { Message } from "@/Presentation/ModelComponents/Message/Message";
 import { showOperationResult } from "@/Presentation/ModelComponents/OperationDialog/OperationResultPresenter";
 import { TextBox } from "@/Presentation/ModelComponents/TextBox/TextBox";
+import { TitledPageCard } from "@/Presentation/Pages/Shared/TitledPageCard";
 import "./AccountPage.css";
 
 const MaximumFavorites = 5;
+
+/** A Home-style row: colored icon tile, menu name and path, then the row controls. */
+function FavoriteMenuRow({ name, path, icon, color, labelFor, disabled = false, actions }: {
+    readonly name: string;
+    readonly path?: string;
+    readonly icon?: string | null;
+    readonly color: { readonly background: string; readonly foreground: string };
+    readonly labelFor?: string;
+    readonly disabled?: boolean;
+    readonly actions: ReactNode;
+}): React.JSX.Element
+{
+    const text = <>
+        <span className="account-page__favorite-name">{name}</span>
+        {path ? <span className="account-page__favorite-path">{path}</span> : null}
+    </>;
+    return (
+        <div className={`account-page__favorite-option${disabled ? " account-page__favorite-option--disabled" : ""}`}>
+            <span className="account-page__favorite-tile" style={{ backgroundColor: color.background, color: color.foreground }} aria-hidden="true">
+                {renderDatabaseIcon(icon) ?? <MenuIcon />}
+            </span>
+            {labelFor
+                ? <label className="account-page__favorite-meta" htmlFor={labelFor}>{text}</label>
+                : <div className="account-page__favorite-meta">{text}</div>}
+            {actions}
+        </div>
+    );
+}
 
 interface FavoriteEditorProps
 {
@@ -28,6 +60,9 @@ function FavoriteEditor({ menus, initialCodes, pending, onSave }: FavoriteEditor
     const flat = useMemo(() => flattenMenus(menus), [ menus ]);
     const allowed = useMemo(() => flat.filter((menu) => menu.isLastLevel), [ flat ]);
     const byCode = useMemo(() => new Map(allowed.map((menu) => [ menu.code, menu ])), [ allowed ]);
+    const { getColor } = useHomeColors();
+    // Keyed by position in the full menu list, so a menu keeps its color in both panels and while searching.
+    const colorIndexByCode = useMemo(() => new Map(allowed.map((menu, index) => [ menu.code, index ])), [ allowed ]);
     const original = useMemo(() => initialCodes.filter((code) => byCode.has(code)), [ initialCodes, byCode ]);
     const [ selected, setSelected ] = useState<readonly string[]>(original);
     const selectedCodes = useMemo(() => new Set(selected), [ selected ]);
@@ -81,16 +116,14 @@ function FavoriteEditor({ menus, initialCodes, pending, onSave }: FavoriteEditor
 
     return (
         <div className="account-page__favorite-layout">
-            <div className="account-page__favorite-panel">
+            <div className="account-page__panel">
                 <div className="account-page__panel-header">
-                    <div className="account-page__panel-title">
-                        <div>
-                            <h3>{"Available menus"}</h3>
-                            <p className="account-page__hint">{`Tick up to ${MaximumFavorites} screens you open most often.`}</p>
-                        </div>
-                        <span className="account-page__panel-count">{`${allowed.length} screens`}</span>
-                    </div>
-                    <TextBox hideLabel label="Search menus" value={search} onChange={setSearch} />
+                    <span className="account-page__panel-icon" aria-hidden="true"><MenuIcon /></span>
+                    <h3>{"Available Menus"}</h3>
+                    <span className="account-page__panel-count">{allowed.length}</span>
+                </div>
+                <div className="account-page__favorite-search">
+                    <TextBox hideLabel label="Search menus" placeholder="Search menus" value={search} onChange={setSearch} />
                     {limitReached ? (
                         <Message severity="warning">
                             {overLimit
@@ -99,103 +132,68 @@ function FavoriteEditor({ menus, initialCodes, pending, onSave }: FavoriteEditor
                         </Message>
                     ) : null}
                 </div>
-                <div className="account-page__favorite-list" aria-label="Available menus">
+                <div className="account-page__favorite-list" role="group" aria-label="Available menus">
                     {visible.map((menu) => {
-                        const path = ancestorPathByCode.get(menu.code);
                         const isSelected = selectedCodes.has(menu.code);
                         const blocked = limitReached && !isSelected;
-                        const optionClassName = [
-                            "account-page__favorite-option",
-                            isSelected ? "account-page__favorite-option--selected" : "",
-                            blocked ? "account-page__favorite-option--disabled" : "",
-                        ].filter(Boolean).join(" ");
                         const checkboxId = `${inputId}-${menu.code}`;
                         return (
-                            <div
-                                className={optionClassName}
+                            <FavoriteMenuRow
                                 key={menu.code}
-                            >
-                                <div className="account-page__favorite-checkbox">
-                                    <CheckBox
-                                        ariaLabel={menu.name}
-                                        checked={isSelected}
-                                        disabled={pending || blocked}
-                                        id={checkboxId}
-                                        onChange={(checked): void => toggle(menu.code, checked)}
-                                    />
-                                </div>
-                                <label className="account-page__favorite-meta" htmlFor={checkboxId}>
-                                    <span className="account-page__favorite-name">{menu.name}</span>
-                                    {path ? <span className="account-page__favorite-path">{path}</span> : null}
-                                </label>
-                                <label className="account-page__favorite-star" htmlFor={checkboxId} aria-hidden="true"><StarFilledIcon /></label>
-                            </div>
+                                name={menu.name}
+                                path={ancestorPathByCode.get(menu.code)}
+                                icon={menu.icon}
+                                color={getColor(colorIndexByCode.get(menu.code) ?? 0)}
+                                labelFor={checkboxId}
+                                disabled={blocked}
+                                actions={<CheckBox
+                                    ariaLabel={menu.name}
+                                    checked={isSelected}
+                                    disabled={pending || blocked}
+                                    id={checkboxId}
+                                    onChange={(checked): void => toggle(menu.code, checked)}
+                                />}
+                            />
                         );
                     })}
                     {visible.length === 0 ? <p className="account-page__empty-note">{"No matching authorized menus. Try another search word."}</p> : null}
                 </div>
             </div>
-            <div className="account-page__favorite-panel account-page__favorite-panel--chosen">
+            <div className="account-page__panel account-page__panel--chosen">
                 <div className="account-page__panel-header">
-                    <div className="account-page__panel-title">
-                        <div>
-                            <h3>{`Selected Favorites (${selected.length}/${MaximumFavorites})`}</h3>
-                            <p className="account-page__hint">{"Use the arrows to set the order shown on Home."}</p>
-                        </div>
-                    </div>
-                    <div className="account-page__chosen-header-bar">
-                        <span className="account-page__chosen-header-text">{"Order on Home (Top to Bottom)"}</span>
-                        <span className="account-page__chosen-header-badge">{limitReached ? "Limit reached" : `Maximum ${MaximumFavorites}`}</span>
-                    </div>
+                    <span className="account-page__panel-icon" aria-hidden="true"><StarFilledIcon /></span>
+                    <h3>{"Selected Favorites"}</h3>
+                    <span className="account-page__panel-count">{`${selected.length}/${MaximumFavorites}`}</span>
+                    {limitReached ? <span className="account-page__panel-limit">{"Limit reached"}</span> : null}
                 </div>
-                <div className="account-page__chosen-list" aria-label="Selected favorites">
-                    {selected.map((code, index) => (
-                        <div className="account-page__chosen-option" key={code}>
-                            <div className="account-page__chosen-meta-wrap">
-                                <span className="account-page__chosen-index">{index + 1}</span>
-                                <div className="account-page__chosen-meta">
-                                    <span className="account-page__chosen-name">{byCode.get(code)?.name ?? code}</span>
-                                    {ancestorPathByCode.get(code) ? <span className="account-page__chosen-path">{ancestorPathByCode.get(code)}</span> : null}
-                                </div>
-                            </div>
-                            <span className="account-page__chosen-actions">
-                                <Button size="small" variant="text" className="account-page__icon-action" icon={<ArrowUpIcon />} title="Move up" ariaLabel={`Move ${byCode.get(code)?.name ?? code} up`} disabled={pending || index === 0} onClick={(): void => move(index, -1)} />
-                                <Button size="small" variant="text" className="account-page__icon-action" icon={<ArrowDownIcon />} title="Move down" ariaLabel={`Move ${byCode.get(code)?.name ?? code} down`} disabled={pending || index === selected.length - 1} onClick={(): void => move(index, 1)} />
-                                <Button size="small" variant="text" className="account-page__icon-action account-page__icon-action--danger" icon={<CloseIcon />} title="Remove" ariaLabel={`Remove ${byCode.get(code)?.name ?? code}`} disabled={pending} onClick={(): void => toggle(code, false)} />
-                            </span>
-                        </div>
-                    ))}
-                    {selected.length === 0 ? (
-                        <div className="account-page__favorite-empty">
-                            <span aria-hidden="true"><StarFilledIcon /></span>
-                            <strong>{"No favorites yet"}</strong>
-                            <p className="account-page__hint">{"You have not selected any favorites."}</p>
-                        </div>
-                    ) : null}
+                <div className="account-page__favorite-list" role="group" aria-label="Selected favorites">
+                    {selected.map((code, index) => {
+                        const menu = byCode.get(code);
+                        const name = menu?.name ?? code;
+                        return (
+                            <FavoriteMenuRow
+                                key={code}
+                                name={name}
+                                path={ancestorPathByCode.get(code)}
+                                icon={menu?.icon}
+                                color={getColor(colorIndexByCode.get(code) ?? 0)}
+                                actions={<span className="account-page__favorite-actions">
+                                    <Button size="small" variant="text" className="account-page__icon-action" icon={<ArrowUpIcon />} title="Move up" ariaLabel={`Move ${name} up`} disabled={pending || index === 0} onClick={(): void => move(index, -1)} />
+                                    <Button size="small" variant="text" className="account-page__icon-action" icon={<ArrowDownIcon />} title="Move down" ariaLabel={`Move ${name} down`} disabled={pending || index === selected.length - 1} onClick={(): void => move(index, 1)} />
+                                    <Button size="small" variant="text" className="account-page__icon-action account-page__icon-action--danger" icon={<CloseIcon />} title="Remove" ariaLabel={`Remove ${name}`} disabled={pending} onClick={(): void => toggle(code, false)} />
+                                </span>}
+                            />
+                        );
+                    })}
+                    {selected.length === 0 ? <p className="account-page__empty-note">{"No favorites yet"}</p> : null}
                 </div>
-                <div className="account-page__actions">
-                    {changed ? <span className="account-page__unsaved">{"Unsaved changes"}</span> : null}
-                    <Button
-                        variant="outlined"
-                        icon={<RefreshIcon />}
-                        disabled={pending || !changed}
-                        onClick={(): void => setSelected(original)}
-                    >
-                        {"Reset"}
-                    </Button>
-                    <Button
-                        variant="filled"
-                        icon={<SaveIcon aria-hidden="true" />}
-                        disabled={!changed || overLimit}
-                        isLoading={pending}
-                        onClick={(): void => onSave(selected.map((code, index) => ({
-                            Login_Favorite_Menu_Code: code,
-                            Login_Favorite_Sort_Order: index + 1,
-                        })))}
-                    >
-                        {"Update"}
-                    </Button>
-                </div>
+                <FormFooter status={changed ? "Modified" : "Unchanged"} saveLabel="Update" saving={pending}
+                    saveDisabled={pending || !changed || overLimit} resetDisabled={pending || !changed}
+                    onSave={(): void => onSave(selected.map((code, index) => ({
+                        Login_Favorite_Menu_Code: code,
+                        Login_Favorite_Sort_Order: index + 1,
+                    })))}
+                    onReset={(): void => setSelected(original)} />
             </div>
         </div>
     );
@@ -230,28 +228,19 @@ export function FavoriteMenusPage(): React.JSX.Element
     const excluded = favorites.data?.filter((item) => !granted.has(item.Login_Favorite_Menu_Code)).length ?? 0;
 
     return (
-        <section className="account-page account-page--favorites">
-            <div className="account-card account-card--favorites account-page__surface">
-                <div className="account-card__header account-card__header--favorites">
-                    <span className="account-card__header-tile" aria-hidden="true"><StarFilledIcon /></span>
-                    <div className="account-card__header-copy">
-                        <h2 className="account-card__header-title">{"Favorite Menus"}</h2>
-                        <p className="account-card__header-desc">{"Pick the screens you use most. They appear as shortcuts on your Home dashboard."}</p>
-                    </div>
-                </div>
-                <div className="account-card__body">
-                    {loading ? <p role="status" className="account-card__status">{"Loading favorites and authorized menus..."}</p> : null}
-                    {failed ? <Message severity="error">{"Could not load favorite menus. "}<Button variant="text" size="small" onClick={(): void => { void favorites.refetch(); void menus.refetch(); }}>{"Retry"}</Button></Message> : null}
-                    {excluded > 0 ? <Message severity="warning">{`${excluded} saved favorite(s) are not authorized in the current branch and will be excluded when you save.`}</Message> : null}
-                    {favorites.data && menus.data ? <FavoriteEditor
-                        key={`${branchCode}-${favorites.dataUpdatedAt}`}
-                        menus={menus.data}
-                        initialCodes={favorites.data.map((item) => item.Login_Favorite_Menu_Code)}
-                        pending={mutation.isPending}
-                        onSave={(rows): void => { mutation.reset(); mutation.mutate(rows); }}
-                    /> : null}
-                </div>
+        <TitledPageCard title="Favorite Menus" icon={<StarFilledIcon />}>
+            <div className="account-page account-page--favorites">
+                {loading ? <p role="status" className="account-page__favorite-status">{"Loading favorites and authorized menus..."}</p> : null}
+                {failed ? <Message severity="error">{"Could not load favorite menus. "}<Button variant="text" size="small" onClick={(): void => { void favorites.refetch(); void menus.refetch(); }}>{"Retry"}</Button></Message> : null}
+                {excluded > 0 ? <Message severity="warning">{`${excluded} saved favorite(s) are not authorized in the current branch and will be excluded when you save.`}</Message> : null}
+                {favorites.data && menus.data ? <FavoriteEditor
+                    key={`${branchCode}-${favorites.dataUpdatedAt}`}
+                    menus={menus.data}
+                    initialCodes={favorites.data.map((item) => item.Login_Favorite_Menu_Code)}
+                    pending={mutation.isPending}
+                    onSave={(rows): void => { mutation.reset(); mutation.mutate(rows); }}
+                /> : null}
             </div>
-        </section>
+        </TitledPageCard>
     );
 }

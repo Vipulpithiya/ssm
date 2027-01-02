@@ -441,17 +441,21 @@ test("complete frontend auth lifecycle remains stable without refresh", async ({
     await expect(page.getByRole("separator")).toHaveCount(4);
     await page.getByRole("menuitem", { name: "Change Password" }).click();
     await expect(page.getByText("Password Requirements")).toBeVisible();
-    const centeredCard = await page.evaluate(() =>
+    await expect(page.getByRole("heading", { name: "Change Password", exact: true })).toBeVisible();
+    const pageCard = await page.evaluate(() =>
     {
-        const surface = document.querySelector(".account-page__password-surface")!.getBoundingClientRect();
+        const card = document.querySelector(".screen-page--card")!.getBoundingClientRect();
         const content = document.querySelector(".application-shell__content")!.getBoundingClientRect();
+        const [ fields, rules ] = [ ...document.querySelectorAll(".account-page__panel") ].map((panel) => panel.getBoundingClientRect());
         return {
-            horizontalOffset: Math.abs((surface.left + surface.right) / 2 - (content.left + content.right) / 2),
-            verticalOffset: Math.abs((surface.top + surface.bottom) / 2 - (content.top + content.bottom) / 2),
+            horizontalOffset: Math.abs((card.left + card.right) / 2 - (content.left + content.right) / 2),
+            unusedHeight: content.height - card.height,
+            sideBySide: fields!.right < rules!.left && Math.abs(fields!.top - rules!.top) < 2,
         };
     });
-    expect(centeredCard.horizontalOffset).toBeLessThan(12);
-    expect(centeredCard.verticalOffset).toBeLessThan(50);
+    expect(pageCard.horizontalOffset).toBeLessThan(12);
+    expect(pageCard.unusedHeight).toBeLessThan(50);
+    expect(pageCard.sideBySide).toBe(true);
     await page.getByRole("button", { name: "Cancel" }).click();
     await expect(page).toHaveURL(/\/profile$/u);
     expect(passwordChangeRequests).toBe(0);

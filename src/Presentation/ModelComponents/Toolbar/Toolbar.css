@@ -3,7 +3,7 @@
     align-items: center;
     width: 100%;
     min-width: 0;
-    min-height: 48px;
+    min-height: 40px;
     padding: 4px 6px;
     border-radius: var(--app-radius-medium);
     background: var(--app-surface);
@@ -16,24 +16,69 @@
     padding-inline: 6px 12px;
 }
 
+.common-toolbar .screen-heading__icon {
+    width: 28px;
+    height: 28px;
+    flex-basis: 28px;
+}
+
+.common-toolbar .screen-heading__icon svg {
+    width: 16px;
+    height: 16px;
+}
+
 .common-toolbar__actions {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 6px;
     min-width: 0;
     margin-inline-start: auto;
     overflow-x: auto;
 }
 
 .common-toolbar .common-toolbar__action {
+    --action-fill: var(--app-primary);
+    --action-text: var(--app-primary-text);
+
     flex: 0 0 auto;
     min-width: 76px;
+    height: 30px;
+    padding-inline: 12px;
     font-weight: 600;
     text-transform: none;
 }
 
+.common-toolbar .common-toolbar__action--edit { --action-fill: #2563eb; --action-text: #1d4ed8; }
+.common-toolbar .common-toolbar__action--delete { --action-fill: #dc3545; --action-text: #b02a37; }
+.common-toolbar .common-toolbar__action--view { --action-fill: #0f766e; --action-text: #0f766e; }
+:root[data-theme="dark"] .common-toolbar .common-toolbar__action--edit { --action-text: #93c5fd; }
+:root[data-theme="dark"] .common-toolbar .common-toolbar__action--delete { --action-text: #fca5a5; }
+:root[data-theme="dark"] .common-toolbar .common-toolbar__action--view { --action-text: #5eead4; }
+
+/* Each action keeps its own color: a soft tint normally, solid for the current action. */
+.common-toolbar .common-toolbar__action.button:not(:disabled) {
+    color: var(--action-text);
+    background: color-mix(in srgb, var(--action-fill) 12%, var(--app-surface));
+}
+
+.common-toolbar .common-toolbar__action.button:not(:disabled):hover {
+    color: var(--action-text);
+    background: color-mix(in srgb, var(--action-fill) 22%, var(--app-surface));
+}
+
+.common-toolbar .common-toolbar__action.button[aria-pressed="true"]:not(:disabled) {
+    color: var(--app-on-primary);
+    background: var(--action-fill);
+}
+
+.common-toolbar .common-toolbar__action.button[aria-pressed="true"]:not(:disabled):hover {
+    color: var(--app-on-primary);
+    background: color-mix(in srgb, var(--action-fill) 88%, #000);
+}
+
 .common-toolbar .common-toolbar__back {
     flex: 0 0 auto;
+    height: 30px;
     margin-inline-start: 12px;
     font-weight: 600;
 }
@@ -47,6 +92,7 @@
     .common-toolbar .common-toolbar__back,
     .common-toolbar .common-toolbar__action--icon:has(svg) {
         min-width: 40px;
+        height: 34px;
         gap: 0;
         padding-inline: 10px;
     }

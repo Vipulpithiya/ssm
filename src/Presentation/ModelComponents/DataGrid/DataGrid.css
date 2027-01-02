@@ -12,6 +12,31 @@
     overflow: auto;
 }
 
+/* A short list still fills the card, with the pager at its bottom edge. */
+.platform-data-grid > [data-platform-grid] {
+    height: 100%;
+}
+
+/* The table area takes all the free height, so its horizontal scrollbar sits just above the pager. */
+.platform-data-grid > [data-platform-grid] :is(:has([data-grid-viewport]), [data-grid-viewport]) {
+    display: flex;
+    min-height: 0;
+    flex: 1 1 0;
+    flex-direction: column;
+}
+
+.platform-data-grid > [data-platform-grid] > :has([data-grid-viewport]) {
+    min-height: 200px;
+}
+
+.platform-data-grid [data-grid-viewport] > * {
+    flex-shrink: 0;
+}
+
+.platform-data-grid > [data-platform-grid] > :has([data-grid-mobile-list]) {
+    flex-grow: 1;
+}
+
 .platform-data-grid > [data-platform-grid]:has([data-grid-mobile-list]) {
     max-height: 100%;
     min-height: 0;

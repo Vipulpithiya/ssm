@@ -21,6 +21,7 @@
 - Use visible labels alongside the stock Ant Design input appearance.
 - Use the shared Platform authentication shell and stock Ant Design inputs and buttons on Login. Keep shared feature control wrappers for validation and behavior.
 - Custom component names must stay generic. Use names such as `TextBox`, `PasswordBox`, `Button`, `CheckBox`, `DropDown`, `Dialog`, `DataGrid`, and `NavigationMenu`; do not prefix component names with `SSM` or `Ssm`.
+- Every editable form uses the shared `FormFooter`, always in this order: `Save`/`Update`, `Reset`, then the `Unsaved changes` badge. Do not build page-specific action bars. Change Password is the exception: `Change password`, then `Cancel`.
 - Keep the UI compact, responsive and appropriate for an operational business application.
 - Support exactly `Light` and `Dark` themes. Default to Light, persist the explicit user selection, do not add a System theme, and use the Ant Design default and dark algorithms plus shared app tokens instead of hard-coded light-only colors.
 

@@ -14,13 +14,13 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
 });
 
 const columns: TableColumnsType<ActivityDisplay> = [
-    { title: "Login Date & Time", dataIndex: "date", width: 200,
+    { title: "Login Date & Time", dataIndex: "date", width: 180,
         sorter: (a, b) => (a.date?.getTime() ?? 0) - (b.date?.getTime() ?? 0),
         render: (date: Date | null) => date === null ? "—" : dateFormat.format(date) },
-    { title: "IP address", dataIndex: "ip", width: 165, sorter: (a, b) => a.ip.localeCompare(b.ip) },
-    { title: "Device", dataIndex: "device", width: 240, sorter: (a, b) => a.device.localeCompare(b.device) },
+    { title: "IP address", dataIndex: "ip", width: 150, sorter: (a, b) => a.ip.localeCompare(b.ip) },
+    { title: "Device", dataIndex: "device", width: 200, sorter: (a, b) => a.device.localeCompare(b.device) },
     { title: "Location", dataIndex: "location", width: 230, sorter: (a, b) => a.location.localeCompare(b.location) },
-    { title: "Accuracy (m)", dataIndex: "accuracy", width: 130, align: "right",
+    { title: "Accuracy (m)", dataIndex: "accuracy", width: 140, align: "right",
         sorter: (a, b) => (Number(a.accuracy) || 0) - (Number(b.accuracy) || 0) },
 ];
 
@@ -28,5 +28,5 @@ const columns: TableColumnsType<ActivityDisplay> = [
 export function ActivityGrid({ rows }: { readonly rows: readonly ActivityDisplay[] }): React.JSX.Element
 {
     return <Table className="account-activity-table" columns={columns} size="small" pagination={false}
-        dataSource={rows.map((row, key) => ({ ...row, key }))} scroll={{ x: 965 }} />;
+        dataSource={rows.map((row, key) => ({ ...row, key }))} scroll={{ x: 900 }} />;
 }

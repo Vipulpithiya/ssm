@@ -22,6 +22,18 @@ const standardActionIcons: ReadonlyMap<string, string> = new Map([
     [ "new", "PlusIcon" ], [ "edit", "EditIcon" ], [ "delete", "TrashIcon" ], [ "view", "EyeIcon" ],
 ]);
 
+/** Standard actions that have their own color; all others use the brand color. */
+const coloredActions: ReadonlySet<string> = new Set([ "edit", "delete", "view" ]);
+
+function actionClassName(name: string, hasIcon: boolean): string
+{
+    return [
+        "common-toolbar__action",
+        hasIcon ? "common-toolbar__action--icon" : "",
+        coloredActions.has(name) ? `common-toolbar__action--${name}` : "",
+    ].filter(Boolean).join(" ");
+}
+
 /** Common permission-aware toolbar used by every leaf-menu screen. */
 export function Toolbar({ actions, activeActionCode = null, disabled = false, heading, onAction, onBack }: ToolbarProps): React.JSX.Element
 {
@@ -34,12 +46,13 @@ export function Toolbar({ actions, activeActionCode = null, disabled = false, he
             {heading ? <div className="common-toolbar__heading">{heading}</div> : null}
             <div className="common-toolbar__actions">
                 {actions.map((action) => {
-                    const icon = renderDatabaseIcon(action.icon, standardActionIcons.get(action.name.trim().toLowerCase()));
+                    const actionName = action.name.trim().toLowerCase();
+                    const icon = renderDatabaseIcon(action.icon, standardActionIcons.get(actionName));
                     return <Button
                         key={action.code}
                         ariaLabel={action.name}
                         ariaPressed={selectedActionCode === action.code}
-                        className={icon ? "common-toolbar__action common-toolbar__action--icon" : "common-toolbar__action"}
+                        className={actionClassName(actionName, icon !== null)}
                         disabled={disabled}
                         icon={icon ?? undefined}
                         title={action.name}

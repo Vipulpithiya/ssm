@@ -1,6 +1,6 @@
-import { CloseOutlined as CloseIcon, SearchOutlined as SearchIcon } from "@ant-design/icons";
+import { CloseOutlined as CloseIcon, IdcardOutlined as DetailsIcon, SafetyCertificateOutlined as PermissionsIcon, SearchOutlined as SearchIcon } from "@ant-design/icons";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo, useState, type ReactNode } from "react";
 import { flattenMenus, type MenuNode } from "@/Domain/Navigation/Index";
 import { catalogPermissionRows, permissionKey, selectedPermissionRows, unrepresentedPermissions, updateSelection, type RolePermissionRow } from "@/Domain/Roles/RolePermissions";
 import { errorOperationResult } from "@/Infrastructure/Api/OperationResult";
@@ -42,15 +42,37 @@ interface Props
     readonly readOnly?: boolean;
 }
 
-function RoleSectionHeading({ title }: { readonly title: string }): React.JSX.Element
+/** A bordered card with the same icon and title header as the account pages. */
+function RolePanel({ title, icon, tone, extra, children }: {
+    readonly title: string;
+    readonly icon: ReactNode;
+    readonly tone: "details" | "access";
+    readonly extra?: ReactNode;
+    readonly children: ReactNode;
+}): React.JSX.Element
 {
-    return <h2 className="roles-editor__section-title">{title}</h2>;
+    return <div className={`roles-editor__panel roles-editor__panel--${tone}`}>
+        <div className="roles-editor__panel-header">
+            <span className="roles-editor__panel-icon" aria-hidden="true">{icon}</span>
+            <h3>{title}</h3>
+            {extra}
+        </div>
+        {children}
+    </div>;
 }
 
-function RoleEditorControls({ search, count, selectedCount, busy, onSearch, onExpandAll, onCollapseAll }: {
+function RoleSelectionSummary({ count, selectedCount }: { readonly count: number; readonly selectedCount: number }): React.JSX.Element
+{
+    return <div className="roles-editor__stat">
+        <span className="roles-editor__summary">{selectedCount} of {count} actions selected</span>
+        <span className="roles-editor__progress" aria-hidden="true">
+            <span style={{ width: `${count > 0 ? Math.round((selectedCount / count) * 100) : 0}%` }} />
+        </span>
+    </div>;
+}
+
+function RoleEditorControls({ search, busy, onSearch, onExpandAll, onCollapseAll }: {
     readonly search: string;
-    readonly count: number;
-    readonly selectedCount: number;
     readonly busy: boolean;
     readonly onSearch: (search: string) => void;
     readonly onExpandAll: () => void;
@@ -71,12 +93,6 @@ function RoleEditorControls({ search, count, selectedCount, busy, onSearch, onEx
         <div className="roles-editor__toolbar-actions">
             <Button size="small" variant="outlined" disabled={busy} onClick={onExpandAll}>Expand all</Button>
             <Button size="small" variant="outlined" disabled={busy} onClick={onCollapseAll}>Collapse all</Button>
-            <div className="roles-editor__stat-pill">
-                <span className="roles-editor__summary">{selectedCount} of {count} actions selected</span>
-                <span className="roles-editor__progress" aria-hidden="true">
-                    <span style={{ width: `${count > 0 ? Math.round((selectedCount / count) * 100) : 0}%` }} />
-                </span>
-            </div>
         </div>
     </div>;
 }
@@ -95,8 +111,7 @@ function RoleIdentityFields({ nameId, descriptionId, name, description, active, 
     readonly onActive: (checked: boolean) => void;
 }): React.JSX.Element
 {
-    return <div className="roles-editor__section">
-        <RoleSectionHeading title="Role details" />
+    return <RolePanel title="Role details" icon={<DetailsIcon />} tone="details">
         <div className="roles-editor__fields-grid">
             <div className="roles-editor__field">
                 <TextBox id={nameId} label="Role name" name="Role_Name" required maxLength={RoleNameMaxLength} value={name} disabled={busy}
@@ -112,7 +127,7 @@ function RoleIdentityFields({ nameId, descriptionId, name, description, active, 
                 <CheckBox label={active ? "Active" : "Inactive"} checked={active} disabled={busy} onChange={onActive} />
             </div>
         </div>
-    </div>;
+    </RolePanel>;
 }
 
 function RoleEditorMessages({ created, missingCount, actionCount }: {
@@ -277,20 +292,20 @@ export function RolePermissionsEditor(props: Props): React.JSX.Element
 
     return <section className="roles-editor__permissions" aria-label="Role action permissions">
         <RoleEditorMessages created={editor.created} missingCount={missingCount} actionCount={actionCount} />
-        <div className="roles-editor__card">
+        <div className="roles-editor__layout">
             <RoleIdentityFields nameId={nameId} descriptionId={descriptionId} name={draft.name} description={draft.description}
                 active={draft.active} nameError={editor.attempted ? editor.errors.nameError : undefined}
                 descriptionError={editor.attempted ? editor.errors.descriptionError : undefined}
                 busy={editor.busy} onName={(name) => editor.update({ name })}
                 onDescription={(description) => editor.update({ description })} onActive={(active) => editor.update({ active })} />
-            <div className="roles-editor__section roles-editor__section--access">
-                <RoleSectionHeading title="Permissions" />
-                <RoleEditorControls search={search} count={actionCount} selectedCount={editor.selectedCount} busy={editor.busy}
+            <RolePanel title="Permissions" icon={<PermissionsIcon />} tone="access"
+                extra={<RoleSelectionSummary count={actionCount} selectedCount={editor.selectedCount} />}>
+                <RoleEditorControls search={search} busy={editor.busy}
                     onSearch={setSearch} onExpandAll={() => setExpanded(new Set(menuCodes))}
                     onCollapseAll={() => setExpanded(new Set())} />
                 <RoleActionsMatrix visible={visible} selected={draft.selected} expanded={expanded} searching={Boolean(search.trim())}
                     disabled={blocked || editor.busy} onExpand={toggleExpanded} onSelect={editor.select} />
-            </div>
+            </RolePanel>
         </div>
         {!readOnly && <FormFooter status={editor.status} saveLabel={editor.isNew ? "Save" : "Update"}
             resetLabel={editor.created ? "Create another" : "Reset"} saveDisabled={!editor.canSave} resetDisabled={editor.saving || !editor.canReset}

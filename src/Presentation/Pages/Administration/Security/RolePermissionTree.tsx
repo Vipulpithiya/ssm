@@ -183,7 +183,7 @@ export function RolePermissionTree({ menus, selected, expanded, searching, disab
     }, [ menus ]);
 
     // Screen | Access | one narrow column per CRUD action | Other actions
-    const template = [ "minmax(220px, 1.5fr)", "96px", ...columns.map(() => "78px"), "minmax(170px, 1fr)" ].join(" ");
+    const template = [ "minmax(180px, 1.5fr)", "84px", ...columns.map(() => "66px"), "minmax(180px, 1fr)" ].join(" ");
 
     return <table aria-label="Screen permissions" className="role-matrix"
         style={{ "--rm-template": template } as React.CSSProperties}>

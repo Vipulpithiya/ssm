@@ -19,322 +19,120 @@
     --roles-warning-line: color-mix(in srgb, #ffa726 35%, transparent);
 }
 
-/* ---------- Body ---------- */
+/* ==========================================================================
+   Form: the same page box and bordered cards as Favorite Menus and Profile
+   ========================================================================== */
 
-.roles-editor__empty {
-    padding: 36px 16px;
-    text-align: center;
-    color: var(--app-text-muted);
-    font-size: 0.875rem;
+/* The page box always reaches the footer, whatever the screen height. */
+.screen-page--role-form {
+    min-height: 100%;
+    grid-template-rows: auto minmax(0, 1fr);
 }
 
-.roles-editor__empty p {
-    margin: 0;
+.screen-page--role-form > .screen-page__body,
+.roles-editor {
+    display: grid;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
 }
 
-/* ---------- Editor ---------- */
+.roles-editor > .ant-alert,
+.roles-editor > .roles-editor__messages {
+    align-self: start;
+    margin: 16px 18px;
+}
+
 .roles-editor__permissions {
     display: flex;
-    flex-direction: column;
-    width: 100%;
     min-width: 0;
-}
-
-/* Role information */
-.roles-editor__section {
-    display: flex;
     flex-direction: column;
-    gap: 14px;
-    padding: 16px 20px 18px;
-    background: var(--app-surface);
-    border: 1px solid var(--app-border-color);
-    border-radius: var(--app-radius-medium);
-}
-
-.roles-editor__section-title {
-    margin: 0;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--app-border-color);
-    color: var(--app-text);
-    font-size: 1rem;
-    font-weight: 700;
-}
-
-.roles-editor__fields-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) auto;
-    gap: 16px 20px;
-    align-items: center;
-}
-
-.roles-editor__field {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-}
-
-.roles-editor__checkbox-field {
-    flex-direction: row;
-    align-items: center;
-    padding: 6px 14px;
-    border: 1px solid var(--app-border-color);
-    border-radius: var(--app-radius-small);
-    background: var(--app-surface-subtle);
-    white-space: nowrap;
 }
 
 .roles-editor__messages {
-    display: flex;
-    flex-direction: column;
+    display: grid;
     gap: 10px;
+}
+
+.roles-editor__permissions > .roles-editor__messages {
+    padding: 16px 18px 0;
 }
 
 .roles-editor__messages:empty {
     display: none;
 }
 
-/* Search and controls */
-.roles-editor__toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 10px 12px;
-    padding: 10px 12px;
-    background: var(--app-surface-subtle);
-    border: 1px solid var(--app-border-color);
-    border-radius: var(--app-radius-medium);
+.roles-editor__layout {
+    display: grid;
+    flex: 1 0 auto;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    align-items: start;
+    gap: 16px;
+    padding: 16px 18px 18px;
 }
 
-.roles-editor__search-container {
-    display: flex;
-    flex: 1 1 280px;
-    max-width: 440px;
+.screen-page--role-form .form-footer {
+    padding: 12px 18px;
+    border-top-color: var(--app-border-strong);
+}
+
+/* ---------- Cards ---------- */
+.roles-editor__panel {
+    --tone: #0d6efd;
+
     min-width: 0;
-}
-
-.roles-editor__search {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    width: 100%;
-    height: 36px;
-    padding: 0 10px 0 12px;
+    overflow: hidden;
+    border-radius: 10px;
     background: var(--app-surface);
-    border: 1px solid var(--app-border-strong);
-    border-radius: 9999px;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    box-shadow: 0 0 0 1px var(--app-border-strong), var(--app-shadow-small);
 }
 
-.roles-editor__search:focus-within {
-    border-color: var(--roles-primary);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--roles-primary) 18%, transparent);
+.roles-editor__panel--access {
+    --tone: #f59e0b;
 }
 
-.roles-editor__search svg {
-    flex-shrink: 0;
-    width: 16px;
-    height: 16px;
-    color: var(--app-text-muted);
-}
-
-.roles-editor__search input {
-    width: 100%;
-    min-width: 0;
-    border: none;
-    outline: none;
-    background: transparent;
-    color: var(--app-text);
-    font: inherit;
-    font-size: 0.85rem;
-}
-
-.roles-editor__search input::-webkit-search-cancel-button {
-    display: none;
-}
-
-.roles-editor__search input::placeholder {
-    color: var(--app-text-muted);
-}
-
-.roles-editor__search-clear {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 4px;
-    border: none;
-    border-radius: 50%;
-    background: transparent;
-    color: var(--app-text-muted);
-    cursor: pointer;
-}
-
-.roles-editor__search-clear:hover {
-    background: var(--app-surface-subtle);
-    color: var(--app-text);
-}
-
-.roles-editor__search-clear svg {
-    width: 14px;
-    height: 14px;
-}
-
-.roles-editor__toolbar-actions {
+.roles-editor__panel-header {
     display: flex;
-    align-items: center;
+    min-height: 52px;
     flex-wrap: wrap;
-    gap: 8px;
+    align-items: center;
+    gap: 6px 10px;
+    padding: 8px 18px;
+    border-bottom: 1px solid var(--app-border-strong);
 }
 
-.roles-editor__stat-pill {
-    display: inline-flex;
-    align-items: center;
-    padding: 5px 12px;
-    background: var(--roles-primary-soft);
-    border: 1px solid var(--roles-primary-line);
-    border-radius: 9999px;
+.roles-editor__panel-icon {
+    display: grid;
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+    place-items: center;
+    border-radius: 8px;
+    color: var(--tone);
+    background: color-mix(in srgb, var(--tone) 13%, transparent);
+    font-size: 17px;
+}
+
+.roles-editor__panel-header h3 {
+    margin: 0;
+    color: var(--app-text);
+    font-size: 15.5px;
+    font-weight: 600;
+}
+
+.roles-editor__stat {
+    display: grid;
+    min-width: 150px;
+    gap: 4px;
+    margin-inline-start: auto;
 }
 
 .roles-editor__summary {
-    color: var(--roles-primary);
-    font-size: 0.78rem;
+    color: var(--app-primary-text);
+    font-size: 12px;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
-}
-
-/* Tree panel */
-.roles-editor__tree-panel {
-    min-width: 0;
-    overflow: hidden;
-    background: var(--app-surface);
-    border: 1px solid var(--app-border-color);
-    border-radius: var(--app-radius-medium);
-}
-
-.roles-editor__tree-panel {
-    --roles-indent: 32px;
-    --roles-row-pad: 16px;
-    --roles-guide: var(--app-border-strong);
-}
-
-/* Vertical guide lines: one per ancestor level, drawn under each parent's chevron */
-
-/* Horizontal connector from the parent's guide line to this item */
-
-/* Top-level module: strongest emphasis */
-
-/* Action chip — whole chip is the click target; each CRUD action has its own accent.
-   Accents are RGB triples so checkboxes (var(--app-primary)) follows them. */
-
-/* Scope the checkbox colour to the chip accent */
-
-/* ---------- Responsive ---------- */
-
-@media (max-width: 900px) {
-    .roles-editor__fields-grid {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    }
-
-    .roles-editor__checkbox-field {
-        grid-column: 1 / -1;
-        justify-self: start;
-    }
-
-    .roles-editor__tree-panel {
-        --roles-row-pad: 14px;
-    }
-
-}
-
-@media (max-width: 640px) {
-
-    .roles-editor__section {
-        padding: 14px;
-    }
-
-    .roles-editor__fields-grid {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 12px;
-    }
-
-    .roles-editor__toolbar {
-        flex-direction: column;
-        align-items: stretch;
-        padding: 10px;
-    }
-
-    .roles-editor__search-container {
-        flex-basis: auto;
-        max-width: none;
-    }
-
-    .roles-editor__toolbar-actions {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-    }
-
-    .roles-editor__toolbar-actions > button {
-        width: 100%;
-    }
-
-    .roles-editor__stat-pill {
-        grid-column: 1 / -1;
-        justify-content: center;
-    }
-
-    .roles-editor__tree-panel {
-        --roles-indent: 20px;
-        --roles-row-pad: 12px;
-    }
-
-}
-
-/* ---- Role information ---- */
-.roles-editor__section {
-    gap: 16px;
-    padding: 20px 24px 24px;
-    border: 0;
-    border-radius: 10px;
-    box-shadow: var(--app-card-shadow);
-}
-
-.roles-editor__checkbox-field {
-    height: 40px;
-    margin-top: 16px;
-    border-radius: 8px;
-}
-
-/* ---- Search / controls bar ---- */
-.roles-editor__toolbar {
-    padding: 10px 12px;
-    border: 0;
-    border-radius: 10px;
-    background: var(--app-surface);
-    box-shadow: var(--app-card-shadow);
-}
-
-.roles-editor__search {
-    border-radius: 8px;
-    background: var(--app-surface-subtle);
-}
-
-.roles-editor__search:focus-within {
-    background: var(--app-surface);
-}
-
-.roles-editor__toolbar-actions .ant-btn {
-    border-radius: 8px;
-    text-transform: none;
-}
-
-.roles-editor__stat-pill {
-    display: inline-grid;
-    gap: 4px;
-    min-width: 170px;
-    padding: 6px 12px;
-    border: 0;
-    border-radius: 8px;
 }
 
 .roles-editor__progress {
@@ -353,61 +151,229 @@
     transition: width 0.25s ease;
 }
 
-/* ---- Permission grid ---- */
-.roles-editor__tree-panel {
-    border: 0;
-    border-radius: 10px;
-    box-shadow: var(--app-card-shadow);
-}
-
-/* ERP table header: navy band with white captions. */
-
-/* Count badge: grey = none, amber = some, green = all actions granted. */
-
-/* Action chips: rounded, Edit keeps the navy brand accent. */
-
-@media (max-width: 640px) {
-
-    .roles-editor__checkbox-field {
-        margin-top: 0;
-    }
-}
-
+/* ---------- Role details ---------- */
 .roles-editor__fields-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
     align-items: start;
+    gap: 14px 18px;
+    padding: 16px 18px;
+}
+
+.roles-editor__field {
+    min-width: 0;
+}
+
+.screen-page--role-form .roles-editor__field .form-field {
+    margin-block-end: 0;
 }
 
 .roles-editor__checkbox-field {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0;
-    height: auto;
-    min-height: 40px;
-    padding: 4px 14px 6px;
-}
-.roles-editor__section--access {
-    gap: 12px;
+    grid-column: 1 / -1;
 }
 
-.roles-editor__section--access .roles-editor__toolbar {
-    padding: 8px 0 0;
-    border-radius: 0;
+/* ---------- Permissions: search and expand buttons above the matrix ---------- */
+.roles-editor__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 12px;
+    padding: 12px 18px;
+}
+
+.roles-editor__search-container {
+    min-width: 0;
+    max-width: 440px;
+    flex: 1 1 240px;
+}
+
+.roles-editor__search {
+    display: flex;
+    height: 32px;
+    align-items: center;
+    gap: 8px;
+    padding: 0 8px 0 11px;
+    border: 1px solid var(--app-border-strong);
+    border-radius: var(--app-radius-small);
+    background: var(--app-surface);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.roles-editor__search:focus-within {
+    border-color: var(--roles-primary);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--roles-primary) 18%, transparent);
+}
+
+.roles-editor__search svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    color: var(--app-text-muted);
+}
+
+.roles-editor__search input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    color: var(--app-text);
     background: transparent;
-    box-shadow: none;
+    font: inherit;
+    font-size: 14px;
 }
 
-.roles-editor__section--access .roles-editor__tree-panel {
-    border: 1px solid var(--app-border-color);
-    box-shadow: none;
+.roles-editor__search input::-webkit-search-cancel-button {
+    display: none;
+}
+
+.roles-editor__search input::placeholder {
+    color: var(--app-text-muted);
+}
+
+.roles-editor__search-clear {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+}
+
+.roles-editor__search-clear:hover {
+    background: var(--app-surface-subtle);
+}
+
+.roles-editor__search-clear svg {
+    width: 12px;
+    height: 12px;
+}
+
+.roles-editor__toolbar-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.roles-editor__toolbar-actions .ant-btn {
+    height: 32px;
+    text-transform: none;
+}
+
+.roles-editor__tree-panel {
+    min-width: 0;
+    max-block-size: clamp(12rem, 48dvh, 34rem);
+    overflow: auto;
+    border-top: 1px solid var(--app-border-color);
+    scrollbar-width: thin;
+}
+
+.roles-editor__tree-panel:focus-visible {
+    outline: 2px solid var(--app-primary);
+    outline-offset: -2px;
+}
+
+.roles-editor__empty {
+    padding: 28px 12px;
+    color: var(--app-text-muted);
+    font-size: 13px;
+    text-align: center;
+}
+
+.roles-editor__empty p {
+    margin: 0;
+}
+
+/* Side by side, the page stays within the screen and the matrix scrolls inside its own card. */
+@media (min-width: 1200px) {
+    .screen-page--role-form {
+        height: 100%;
+    }
+
+    .screen-page--role-form > .screen-page__body {
+        min-height: 0;
+        overflow: hidden auto;
+        border-radius: 0 0 var(--app-radius-medium) var(--app-radius-medium);
+        scrollbar-width: thin;
+    }
+
+    .roles-editor__permissions {
+        height: 100%;
+        min-height: 420px;
+    }
+
+    .roles-editor__layout {
+        min-height: 0;
+        flex: 1 1 0;
+        grid-template-rows: minmax(0, 1fr);
+        grid-template-columns: clamp(280px, 20vw, 340px) minmax(0, 1fr);
+        align-content: stretch;
+    }
+
+    .roles-editor__panel {
+        display: flex;
+        max-height: 100%;
+        flex-direction: column;
+    }
+
+    .roles-editor__panel > * {
+        flex-shrink: 0;
+    }
+
+    .roles-editor__fields-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .roles-editor__panel > .roles-editor__tree-panel {
+        min-height: 0;
+        max-block-size: none;
+        flex: 0 1 auto;
+    }
+}
+
+@media (max-width: 640px) {
+    .roles-editor__permissions > .roles-editor__messages {
+        padding: 12px 12px 0;
+    }
+
+    .roles-editor__layout {
+        gap: 12px;
+        padding: 12px;
+    }
+
+    .roles-editor__fields-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .roles-editor__search-container {
+        max-width: none;
+        flex-basis: 100%;
+    }
+
+    .roles-editor__toolbar-actions {
+        width: 100%;
+    }
+
+    .roles-editor__toolbar-actions > button {
+        flex: 1 1 0;
+    }
+
+    /* Keeps Save, Reset and the unsaved badge on one line. */
+    .screen-page--role-form .form-footer {
+        gap: 8px;
+        padding: 12px;
+    }
+
+    .screen-page--role-form .form-footer__buttons .ant-btn {
+        min-width: 80px;
+        padding-inline: 10px;
+    }
 }
 
 /* ==========================================================================
    Permission matrix: Screen | Access | New | Edit | Delete | View | Other
    ========================================================================== */
-.roles-editor__tree-panel {
-    overflow-x: auto;
-}
-
 .role-matrix {
     --rm-line: color-mix(in srgb, var(--app-border-color) 80%, var(--app-surface));
     --rm-indent: 22px;
@@ -719,6 +685,7 @@
     border-radius: 8px;
     background: var(--app-surface);
     font-size: 0.8rem;
+    white-space: nowrap;
 }
 
 .role-matrix__chip .ant-checkbox-label {
@@ -811,107 +778,4 @@
     .role-matrix__group-meta {
         display: none;
     }
-}
-
-/* Long menu lists: the matrix scrolls inside its own panel so the column header
-   (Screen / Access / New / Edit / Delete / View) always stays visible above the rows. */
-@media (min-width: 901px) {
-    .roles-editor__section--access .roles-editor__tree-panel {
-        max-height: max(360px, calc(100dvh - 300px));
-        overflow: auto;
-        overscroll-behavior: contain;
-        scrollbar-width: thin;
-    }
-
-}
-
-/* Role details + permissions share one card, split by a divider. */
-.roles-editor__card {
-    overflow: hidden;
-    border-radius: 10px;
-    background: var(--app-surface);
-    box-shadow: var(--app-card-shadow);
-}
-
-.roles-editor__card > .roles-editor__section {
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-}
-
-.roles-editor__card > .roles-editor__section + .roles-editor__section {
-    border-top: 1px dashed var(--app-border-color);
-}
-
-.roles-editor__messages:empty {
-    display: none;
-}
-
-/* ==========================================================================
-   Side-by-side editor: "Role details" on the left, "Choose what this role
-   can do" on the right. Falls back to the stacked layout on narrow screens.
-   ========================================================================== */
-@media (min-width: 1200px) {
-    .roles-editor__card {
-        display: grid;
-        grid-template-columns: minmax(260px, 310px) minmax(0, 1fr);
-        align-items: start;
-        overflow: clip;
-    }
-
-    .roles-editor__card > .roles-editor__section:first-child {
-        position: sticky;
-        top: 0;
-        align-self: start;
-    }
-
-    .roles-editor__card > .roles-editor__section + .roles-editor__section {
-        min-width: 0;
-        min-height: 100%;
-        border-top: 0;
-        border-left: 1px dashed var(--app-border-color);
-    }
-
-    .roles-editor__card > .roles-editor__section:first-child .roles-editor__fields-grid {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 14px;
-    }
-
-    .roles-editor__card > .roles-editor__section:first-child .roles-editor__checkbox-field {
-        margin-top: 0;
-        justify-self: stretch;
-    }
-}
-
-.screen-page--role-form .roles-editor__messages:not(:empty) {
-    padding: 12px 18px 0;
-}
-
-.screen-page--role-form .roles-editor__card {
-    border-radius: 0;
-    box-shadow: none;
-}
-
-.screen-page--role-form .roles-editor__field .form-field {
-    margin-block-end: 0;
-}
-
-.screen-page--role-form .roles-editor__checkbox-field {
-    justify-content: center;
-    min-height: 32px;
-    padding: 0;
-    border: 0;
-    background: transparent;
-}
-
-.screen-page--role-form .roles-editor__tree-panel {
-    max-block-size: clamp(12rem, 48dvh, 34rem);
-    overflow: auto;
-    overscroll-behavior-y: auto;
-}
-
-.screen-page--role-form .roles-editor__tree-panel:focus-visible {
-    outline: 2px solid var(--app-primary);
-    outline-offset: 2px;
 }

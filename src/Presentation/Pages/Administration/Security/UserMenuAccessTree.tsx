@@ -1,8 +1,10 @@
+import { ApartmentOutlined as AccessIcon } from "@ant-design/icons";
 import { useState } from "react";
-import { Message } from "@/Presentation/ModelComponents/AppControls";
+import { Button, Message } from "@/Presentation/ModelComponents/AppControls";
 import { MenuGlyph } from "@/Presentation/ModelComponents/MenuGlyph/MenuGlyph";
 import { useRoleMenuTree } from "@/Application/Security/UseUser";
 import { countRoleMenuScreens, type RoleMenuAction, type RoleMenuNode } from "@/Domain/Security/RoleMenuMatrix";
+import { UserPanel } from "./UserPanel";
 
 /** Visual tone only; the action itself (code/name) always comes from the API. */
 function actionTone(action: RoleMenuAction): string
@@ -107,30 +109,17 @@ export function UserMenuAccessTree({ roleCodes }: { readonly roleCodes: readonly
     };
 
     return (
-        <section className="user-menu-access" aria-label="Menu access preview">
-            <header className="user-menu-access__head">
-                <div className="user-menu-access__title-block">
-                    <h4 className="user-menu-access__title">Menu Access</h4>
-                    {hasTree
-                        ? (
-                            <p className="user-menu-access__subtitle">
-                                {`${screenCount} screen${screenCount === 1 ? "" : "s"} · ${actionCount} action${actionCount === 1 ? "" : "s"}`}
-                            </p>
-                        )
-                        : null}
-                </div>
-                <div className="user-menu-access__head-end">
-                    {hasTree
-                        ? (
-                            <div className="user-menu-access__tools">
-                                <button type="button" className="user-menu-access__tool" onClick={() => setCollapsed(new Set())}>Expand all</button>
-                                <button type="button" className="user-menu-access__tool" onClick={() => setCollapsed(new Set(groupCodes(tree)))}>Collapse all</button>
-                            </div>
-                        )
-                        : null}
-                </div>
-            </header>
+        <UserPanel title="Menu Access" label="Menu access preview" icon={<AccessIcon />} tone="access"
+            extra={hasTree
+                ? <>
+                    <span className="user-panel__summary">{`${screenCount} screen${screenCount === 1 ? "" : "s"} · ${actionCount} action${actionCount === 1 ? "" : "s"}`}</span>
+                    <div className="user-menu-access__tools">
+                        <Button size="small" variant="outlined" onClick={() => setCollapsed(new Set())}>Expand all</Button>
+                        <Button size="small" variant="outlined" onClick={() => setCollapsed(new Set(groupCodes(tree)))}>Collapse all</Button>
+                    </div>
+                </>
+                : null}>
             {renderContent()}
-        </section>
+        </UserPanel>
     );
 }

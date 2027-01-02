@@ -1,3 +1,4 @@
+import { IdcardOutlined as DetailsIcon, TeamOutlined as RolesIcon } from "@ant-design/icons";
 import { useMemo, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
@@ -11,7 +12,6 @@ import { errorOperationResult } from "@/Infrastructure/Api/OperationResult";
 import { authenticationTokenStorage } from "@/Infrastructure/Authentication/AuthenticationTokenStorage";
 import { renderDatabaseIcon } from "@/Presentation/ModelComponents/DatabaseIcon/DatabaseIcon";
 import { FormFooter } from "@/Presentation/ModelComponents/FormFooter/FormFooter";
-import { SectionHeading } from "@/Presentation/ModelComponents/SectionHeading/SectionHeading";
 import { ScreenHeading } from "@/Presentation/ModelComponents/ScreenHeading/ScreenHeading";
 import { ScreenPage } from "@/Presentation/Pages/Shared/ScreenPage";
 import { singularMenuName } from "@/Presentation/Pages/Shared/ScreenHeadingText";
@@ -35,6 +35,7 @@ import {
     type UserValidationErrors,
 } from "@/Domain/Security/UserModel";
 import { UserMenuAccessTree } from "./UserMenuAccessTree";
+import { UserPanel } from "./UserPanel";
 import "./UsersPage.css";
 
 const FIRST_FIELD_ID = "user-display-name-input";
@@ -136,11 +137,7 @@ function RoleSummary({ roles, selectedRoleCodes }: { readonly roles: readonly Ro
 {
     const knownCodes = new Set(roles.map((role) => role.roleCode));
     const unlistedCount = selectedRoleCodes.filter((code) => !knownCodes.has(code)).length;
-    return (
-        <div className="user-master__role-summary">
-            <span className="user-master__role-count">{`${selectedRoleCodes.length} of ${roles.length + unlistedCount} roles selected`}</span>
-        </div>
-    );
+    return <span className="user-panel__summary">{`${selectedRoleCodes.length} of ${roles.length + unlistedCount} roles selected`}</span>;
 }
 
 /**
@@ -163,7 +160,7 @@ export function UsersPage({ menu, record }: MenuScreenProps): React.JSX.Element
     }) : undefined;
     if (!action)
     {
-        return <ScreenPage menu={menu}><Message severity="warning">You do not have permission to open this User action.</Message></ScreenPage>;
+        return <ScreenPage menu={menu} className="screen-page--user-form"><Message severity="warning">You do not have permission to open this User action.</Message></ScreenPage>;
     }
 
     return <UserEditor key={`${sessionScope}:${loginId}`} menu={menu} loginId={loginId} action={action} />;
@@ -262,7 +259,7 @@ function UserEditor({ menu, loginId, action }: {
 
         return <form className="user-master" aria-label="User form" noValidate onSubmit={(event) => { void handleSubmit(event); }}>
             <div className="user-master__content">
-                <section className="user-master__details" aria-label="User details">
+                <UserPanel title="User details" label="User details" icon={<DetailsIcon />} tone="details">
                     <div className="user-master__grid">
                         {userFields.map(({ key, id, name, label, required, autoComplete }) =>
                             <TextBox key={key} id={id} name={name} label={label} autoComplete={autoComplete}
@@ -291,26 +288,21 @@ function UserEditor({ menu, loginId, action }: {
                             />
                         </div>
                     </div>
-                </section>
+                </UserPanel>
 
-                <div className="user-master__access">
-                    <section className="user-master__role-box" aria-label="Branch role assignment">
-                        <header className="user-master__role-box-head">
-                            <SectionHeading title="Branch Role Assignment"
-                                info="Tick the roles this user gets in the active branch. Menu Access shows the menus and actions they allow."
-                                error={formErrors.roles} />
-                            {rolesQuery.data ? <RoleSummary roles={rolesQuery.data} selectedRoleCodes={formValues.selectedRoleCodes} /> : null}
-                        </header>
-                        <div className="user-master__role-column">
-                            {rolesQuery.isPending ? <PageLoader label="Loading roles" />
-                                : rolesQuery.isError ? <Message severity="error">{rolesQuery.error.message}</Message>
-                                    : <RoleAssignment roles={rolesQuery.data} selectedRoleCodes={formValues.selectedRoleCodes}
-                                        isBranchAdmin={formValues.isBranchAdmin} disabled={isSaving}
-                                        error={formErrors.roles} onToggle={toggleRole} />}
-                        </div>
-                    </section>
-                    <UserMenuAccessTree roleCodes={formValues.selectedRoleCodes} />
-                </div>
+                <UserPanel title="Branch Role Assignment" label="Branch role assignment" icon={<RolesIcon />} tone="roles"
+                    info="Tick the roles this user gets in the active branch. Menu Access shows the menus and actions they allow."
+                    error={formErrors.roles}
+                    extra={rolesQuery.data ? <RoleSummary roles={rolesQuery.data} selectedRoleCodes={formValues.selectedRoleCodes} /> : null}>
+                    <div className="user-master__role-column">
+                        {rolesQuery.isPending ? <PageLoader label="Loading roles" />
+                            : rolesQuery.isError ? <Message severity="error">{rolesQuery.error.message}</Message>
+                                : <RoleAssignment roles={rolesQuery.data} selectedRoleCodes={formValues.selectedRoleCodes}
+                                    isBranchAdmin={formValues.isBranchAdmin} disabled={isSaving}
+                                    error={formErrors.roles} onToggle={toggleRole} />}
+                    </div>
+                </UserPanel>
+                <UserMenuAccessTree roleCodes={formValues.selectedRoleCodes} />
             </div>
             <FormFooter status={status} saveLabel={isNew ? "Save" : "Update"}
                 saveDisabled={isSaving || rolesQuery.isPending || (!isNew && !isChanged)}

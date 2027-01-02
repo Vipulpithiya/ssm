@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { mobileText, requiredText } from "@/Domain/Validation/CommonRules";
 import { getSessionQueryKey } from "@/Application/Authentication/AuthenticationQueryKeys";
-import { PictureOutlined as PictureIcon, ReloadOutlined as RefreshIcon, SaveOutlined as SaveIcon, UserOutlined as UserIcon } from "@ant-design/icons";
+import { IdcardOutlined as DetailsIcon, PictureOutlined as PictureIcon, UserOutlined as UserIcon } from "@ant-design/icons";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { useAuthentication } from "@/Application/Authentication/Index";
 import type { AuthenticationSession } from "@/Domain/Authentication/Index";
@@ -10,9 +10,11 @@ import { authenticationTokenStorage } from "@/Infrastructure/Authentication/Auth
 import { fileService } from "@/Infrastructure/File/FileService";
 import { profileService, type ProfileDetails } from "@/Infrastructure/Profile/ProfileService";
 import { Button } from "@/Presentation/ModelComponents/Button/Button";
+import { FormFooter } from "@/Presentation/ModelComponents/FormFooter/FormFooter";
 import { Message } from "@/Presentation/ModelComponents/Message/Message";
 import { showOperationResult } from "@/Presentation/ModelComponents/OperationDialog/OperationResultPresenter";
 import { TextBox } from "@/Presentation/ModelComponents/TextBox/TextBox";
+import { TitledPageCard } from "@/Presentation/Pages/Shared/TitledPageCard";
 import { ProfilePhotoPicker } from "./ProfilePhotoPicker";
 import "./AccountPage.css";
 
@@ -149,103 +151,69 @@ function ProfileEditor({ details, pending, onSave }: ProfileEditorProps): React.
     const currentPhotoValue = isRemoved ? "" : initialPhoto;
 
     return (
-        <form className="account-profile-card__form" noValidate onSubmit={submit}>
-            <div className="account-profile-layout">
-                <section className="account-profile-card account-page__surface" aria-labelledby="profile-picture-title">
-                    <div className="account-profile-card__header">
-                        <PictureIcon className="account-profile-card__header-icon" />
-                        <h2 id="profile-picture-title" className="account-profile-card__header-title">{"Profile Picture"}</h2>
-                    </div>
-                    <ProfilePhotoPicker
-                        value={currentPhotoValue}
-                        displayName={details.Login_Display_Name}
-                        disabled={pending}
-                        localPreview={localPreview}
-                        onFileSelect={handleFileSelect}
-                        onRemove={() => clearLocalPhoto(true)}
-                        registerReset={registerPhotoReset}
+        <form className="account-page__profile-layout" noValidate onSubmit={submit}>
+            <section className="account-page__panel" aria-labelledby="profile-picture-title">
+                <div className="account-page__panel-header">
+                    <span className="account-page__panel-icon" aria-hidden="true"><PictureIcon /></span>
+                    <h3 id="profile-picture-title">{"Profile Picture"}</h3>
+                </div>
+                <ProfilePhotoPicker
+                    value={currentPhotoValue}
+                    displayName={details.Login_Display_Name}
+                    disabled={pending}
+                    localPreview={localPreview}
+                    onFileSelect={handleFileSelect}
+                    onRemove={() => clearLocalPhoto(true)}
+                    registerReset={registerPhotoReset}
+                />
+            </section>
+            <section className="account-page__panel account-page__panel--chosen" aria-labelledby="profile-details-title">
+                <div className="account-page__panel-header">
+                    <span className="account-page__panel-icon" aria-hidden="true"><DetailsIcon /></span>
+                    <h3 id="profile-details-title">{"Profile Details"}</h3>
+                </div>
+                <div className="account-page__profile-fields">
+                    <TextBox
+                        label="Login User Name *"
+                        value={details.Login_User_Name}
+                        readOnly
                     />
-                </section>
-
-                {/* Edit card */}
-                <section className="account-profile-card account-page__surface">
-                    <div className="account-profile-card__header">
-                        <UserIcon className="account-profile-card__header-icon" />
-                        <h2 className="account-profile-card__header-title">{"Profile Details"}</h2>
-                        {changed ? <span className="account-profile-card__badge">{"Unsaved changes"}</span> : null}
-                    </div>
-                    <div className="account-profile-card__body">
-                        <div className="account-profile-card__fields-section">
-                            <div className="account-profile-card__field account-profile-card__field--wide">
-                                <TextBox
-                                    label="Login User Name *"
-                                    value={details.Login_User_Name}
-                                    readOnly
-                                />
-                            </div>
-                            <div className="account-profile-card__field account-profile-card__field--wide">
-                                <TextBox
-                                    label="Display Name *"
-                                    required
-                                    maxLength={60}
-                                    value={name}
-                                    error={attempted ? errors.name : undefined}
-                                    onChange={setName}
-                                />
-                            </div>
-                            <div className="account-profile-card__field">
-                                <TextBox
-                                    label="Email Address *"
-                                    autoComplete="email"
-                                    required
-                                    maxLength={254}
-                                    value={email}
-                                    error={attempted ? errors.email : undefined}
-                                    onChange={setEmail}
-                                />
-                            </div>
-                            <div className="account-profile-card__field">
-                                <TextBox
-                                    label="Mobile Number *"
-                                    autoComplete="tel"
-                                    required
-                                    maxLength={16}
-                                    value={mobile}
-                                    error={attempted ? errors.mobile : undefined}
-                                    onChange={setMobile}
-                                />
-                            </div>
-                            <div className="account-profile-card__field">
-                                <TextBox
-                                    label="Employee Code"
-                                    value={details.Login_EMP_Code ?? ""}
-                                    readOnly
-                                    disabled
-                                />
-                            </div>
-                        </div>
-                    </div>
-                    <div className="account-profile-card__actions">
-                        <Button
-                            variant="outlined"
-                            icon={<RefreshIcon />}
-                            disabled={pending || !changed}
-                            onClick={handleReset}
-                        >
-                            {"Reset"}
-                        </Button>
-                        <Button
-                            type="submit"
-                            variant="filled"
-                            icon={<SaveIcon aria-hidden="true" />}
-                            disabled={!changed}
-                            isLoading={pending}
-                        >
-                            {"Update"}
-                        </Button>
-                    </div>
-                </section>
-            </div>
+                    <TextBox
+                        label="Display Name *"
+                        required
+                        maxLength={60}
+                        value={name}
+                        error={attempted ? errors.name : undefined}
+                        onChange={setName}
+                    />
+                    <TextBox
+                        label="Email Address *"
+                        autoComplete="email"
+                        required
+                        maxLength={254}
+                        value={email}
+                        error={attempted ? errors.email : undefined}
+                        onChange={setEmail}
+                    />
+                    <TextBox
+                        label="Mobile Number *"
+                        autoComplete="tel"
+                        required
+                        maxLength={16}
+                        value={mobile}
+                        error={attempted ? errors.mobile : undefined}
+                        onChange={setMobile}
+                    />
+                    <TextBox
+                        label="Employee Code"
+                        value={details.Login_EMP_Code ?? ""}
+                        readOnly
+                        disabled
+                    />
+                </div>
+                <FormFooter status={changed ? "Modified" : "Unchanged"} saveLabel="Update" saving={pending}
+                    saveDisabled={pending || !changed} resetDisabled={pending || !changed} onReset={handleReset} />
+            </section>
         </form>
     );
 }
@@ -331,34 +299,17 @@ export function ProfilePage(): React.JSX.Element
     });
 
     return (
-        <section className="account-page account-page--profile">
-            {query.isPending || query.isError ? (
-                <div className="account-profile-card account-profile-card--state account-page__surface">
-                    <div className="account-profile-card__header">
-                        <UserIcon className="account-profile-card__header-icon" />
-                        <h2 className="account-profile-card__header-title">{"Profile Details"}</h2>
-                    </div>
-                    <div className="account-profile-card__body">
-                        {query.isPending ? <p role="status" className="account-profile-card__status">{"Loading your profile..."}</p> : null}
-                        {query.isError ? (
-                            <div className="account-profile-card__error-wrap">
-                                <Message severity="error">
-                                    {"Could not load your profile. "}
-                                    <Button variant="text" size="small" onClick={(): void => { void query.refetch(); }}>{"Retry"}</Button>
-                                </Message>
-                            </div>
-                        ) : null}
-                    </div>
-                </div>
-            ) : null}
-            {query.data ? (
-                <ProfileEditor
+        <TitledPageCard title="Profile" icon={<UserIcon />}>
+            <div className="account-page account-page--profile">
+                {query.isPending ? <p role="status" className="account-page__favorite-status">{"Loading your profile..."}</p> : null}
+                {query.isError ? <Message severity="error">{"Could not load your profile. "}<Button variant="text" size="small" onClick={(): void => { void query.refetch(); }}>{"Retry"}</Button></Message> : null}
+                {query.data ? <ProfileEditor
                     key={`${branch}-${query.dataUpdatedAt}`}
                     details={query.data}
                     pending={mutation.isPending}
                     onSave={(values): void => { mutation.reset(); mutation.mutate(values); }}
-                />
-            ) : null}
-        </section>
+                /> : null}
+            </div>
+        </TitledPageCard>
     );
 }

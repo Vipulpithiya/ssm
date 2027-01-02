@@ -345,7 +345,7 @@ test("QString1=0 creates a new role with blank fields, selected actions and one 
     await save.click();
     try
     {
-        await expect(status).toHaveText("Modified");
+        await expect(status).toHaveText("Unsaved changes");
         await expect(save).toBeDisabled();
         await expect(reset).toBeDisabled();
     }
@@ -412,6 +412,28 @@ test("expanded permissions scroll inside the list and the footer scrolls with Ne
     expect(scrolled.moved).toBeCloseTo(scrolled.offset, 0);
 });
 
+test("the Role box fills the screen down to the footer with both cards side by side", async ({ page }) =>
+{
+    await prepare(page);
+    await page.setViewportSize({ width: 1366, height: 700 });
+    await page.goto("/UTCLSDM/Administration/Security/Roles?QString1=0");
+    await expect(page.getByRole("heading", { name: "Role details", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Permissions", exact: true })).toBeVisible();
+    const layout = await page.locator(".application-shell__content").evaluate((content) => {
+        const box = (selector: string) => content.querySelector(selector)!.getBoundingClientRect();
+        return {
+            overflow: content.scrollHeight - content.clientHeight,
+            gap: content.getBoundingClientRect().bottom - box(".screen-page--card").bottom,
+            footerGap: box(".screen-page--card").bottom - box(".form-footer").bottom,
+            cardTops: box(".roles-editor__panel--details").top - box(".roles-editor__panel--access").top,
+        };
+    });
+    expect(layout.overflow).toBe(0);
+    expect(layout.gap).toBeCloseTo(14, 0);
+    expect(layout.footerGap).toBeCloseTo(0, 0);
+    expect(layout.cardTops).toBeCloseTo(0, 0);
+});
+
 test("failed New Role Save preserves the draft and hides server details", async ({ page }) =>
 {
     await prepare(page);
@@ -429,7 +451,7 @@ test("failed New Role Save preserves the draft and hides server details", async 
     await expect(dialog).toContainText("Could not update role permissions.");
     await expect(dialog.getByText("SQL exception in Role_Master")).toBeHidden();
     await dialog.getByRole("button", { name: "OK" }).click();
-    await expect(page.locator(".form-footer").getByRole("status")).toHaveText("Modified");
+    await expect(page.locator(".form-footer").getByRole("status")).toHaveText("Unsaved changes");
     await expect(roleName).toHaveValue("Draft Role");
     await expect(permission).toBeChecked();
     await expect(save).toBeEnabled();

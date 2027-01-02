@@ -1,3 +1,4 @@
+import { ClockCircleOutlined as ActivityIcon, HistoryOutlined as HistoryIcon, ReloadOutlined as RefreshIcon } from "@ant-design/icons";
 import { useQuery } from "@tanstack/react-query";
 import { lazy, Suspense, useMemo, useState } from "react";
 import { useAuthentication } from "@/Application/Authentication/Index";
@@ -6,6 +7,7 @@ import { Button } from "@/Presentation/ModelComponents/Button/Button";
 import { Message } from "@/Presentation/ModelComponents/Message/Message";
 import { Pagination } from "@/Presentation/ModelComponents/Pagination/Pagination";
 import { TextBox } from "@/Presentation/ModelComponents/TextBox/TextBox";
+import { TitledPageCard } from "@/Presentation/Pages/Shared/TitledPageCard";
 import "./AccountPage.css";
 import type { ActivityDisplay } from "./ActivityGrid";
 
@@ -60,33 +62,38 @@ export function LoginActivityPage(): React.JSX.Element
     }, [ filtered, safePage ]);
 
     return (
-        <section className="account-page">
-            <div className="account-page__surface">
-                <div className="account-page__section-heading">
-                    <div><h2 className="account-page__section-title">{"Login Activity"}</h2><p className="account-page__hint">{"Sign-in history reported by UTCLSDMAPI. Times are displayed in your local timezone."}</p></div>
-                    <Button variant="outlined" disabled={activity.isFetching} onClick={(): void => { void activity.refetch(); }}>{"Refresh"}</Button>
-                </div>
-                {activity.isPending ? <p role="status">{"Loading login activity..."}</p> : null}
-                {activity.isError ? <Message severity="error">{"Could not load login activity. "}<Button variant="text" onClick={(): void => { void activity.refetch(); }}>{"Retry"}</Button></Message> : null}
-                {activity.data ? <>
-                    <div className="account-page__activity-search">
-                        <TextBox label="Filter by IP, device or location" value={filter} onChange={handleFilterChange} />
+        <TitledPageCard title="Login Activity" icon={<ActivityIcon />}>
+            <div className="account-page account-page--activity">
+                <div className="account-page__panel">
+                    <div className="account-page__panel-header">
+                        <span className="account-page__panel-icon" aria-hidden="true"><HistoryIcon /></span>
+                        <h3>{"Login History"}</h3>
+                        {activity.data ? <span className="account-page__panel-count">{rows.length}</span> : null}
+                        <Button size="small" variant="outlined" className="account-page__panel-action" icon={<RefreshIcon />} disabled={activity.isFetching} onClick={(): void => { void activity.refetch(); }}>{"Refresh"}</Button>
                     </div>
-                    <div className="account-page__activity-grid" aria-label="Login activity records">
+                    {activity.isPending ? <p role="status" className="account-page__empty-note">{"Loading login activity..."}</p> : null}
+                    {activity.isError ? <div className="account-page__activity-error"><Message severity="error">{"Could not load login activity. "}<Button variant="text" size="small" onClick={(): void => { void activity.refetch(); }}>{"Retry"}</Button></Message></div> : null}
+                    {activity.data ? <>
+                        <div className="account-page__activity-search">
+                            <TextBox hideLabel label="Filter by IP, device or location" placeholder="Filter by IP, device or location" value={filter} onChange={handleFilterChange} />
+                        </div>
                         {filtered.length > 0 ? <>
-                            <Suspense fallback={<p role="status">{"Loading activity grid..."}</p>}>
-                                <ActivityGrid rows={pagedRows} />
-                            </Suspense>
+                            <div className="account-page__activity-grid" role="group" aria-label="Login activity records">
+                                <Suspense fallback={<p role="status" className="account-page__empty-note">{"Loading activity grid..."}</p>}>
+                                    <ActivityGrid rows={pagedRows} />
+                                </Suspense>
+                            </div>
                             <Pagination
+                                className="account-page__activity-pagination"
                                 currentPage={safePage}
                                 totalPages={totalPages}
                                 visibleNumbersCount={3}
                                 onPageChange={setCurrentPage}
                             />
-                        </> : <p className="account-page__hint">{rows.length ? "No activity matches the filter." : "No login activity has been recorded."}</p>}
-                    </div>
-                </> : null}
+                        </> : <p className="account-page__empty-note">{rows.length ? "No activity matches the filter." : "No login activity has been recorded."}</p>}
+                    </> : null}
+                </div>
             </div>
-        </section>
+        </TitledPageCard>
     );
 }

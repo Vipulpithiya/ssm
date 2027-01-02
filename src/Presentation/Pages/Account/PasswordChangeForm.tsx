@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { LockOutlined as LockIcon } from "@ant-design/icons";
-import { useState, type FormEvent } from "react";
+import { LockOutlined as LockIcon, UnorderedListOutlined as RequirementsIcon } from "@ant-design/icons";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { authenticationService, authenticationTokenStorage } from "@/Infrastructure/Authentication/Index";
 import { errorOperationResult } from "@/Infrastructure/Api/OperationResult";
 import { Button } from "@/Presentation/ModelComponents/Button/Button";
@@ -104,15 +104,23 @@ function PasswordStrength({ password }: { readonly password: string }): React.JS
     );
 }
 
-function PasswordRequirements({ password, confirmation }: { readonly password: string; readonly confirmation: string }): React.JSX.Element
+interface PasswordRequirementsProps
+{
+    readonly password: string;
+    readonly confirmation: string;
+    /** Off when the surrounding card already carries the title. */
+    readonly showHeading: boolean;
+}
+
+function PasswordRequirements({ password, confirmation, showHeading }: PasswordRequirementsProps): React.JSX.Element
 {
     const match = Boolean(password) && password === confirmation;
     return (
         <div className="account-page__requirements">
-            <div className="account-page__requirements-heading">
+            {showHeading ? <div className="account-page__requirements-heading">
                 <LockIcon />
                 <strong>Password Requirements</strong>
-            </div>
+            </div> : null}
             <PasswordStrength password={password} />
             <ul>
                 {PasswordRules.map((rule) => {
@@ -153,9 +161,23 @@ function PasswordInputs({ values, errors, onFieldChange, onBlur }: PasswordInput
 function PasswordActions({ firstLogin, pending, onCancel }: { readonly firstLogin: boolean; readonly pending: boolean; readonly onCancel?: () => void }): React.JSX.Element
 {
     return <div className="account-page__form-actions">
-        {onCancel ? <Button variant="outlined" disabled={pending} onClick={onCancel}>Cancel</Button> : null}
         <Button type="submit" fullWidth={firstLogin} icon={<LockIcon />} isLoading={pending}>Change password</Button>
+        {onCancel ? <Button variant="outlined" disabled={pending} onClick={onCancel}>Cancel</Button> : null}
     </div>;
+}
+
+/** The same titled card as on Favorite Menus. */
+function PasswordPanel({ title, icon, className = "", children }: { readonly title: string; readonly icon: ReactNode; readonly className?: string; readonly children: ReactNode }): React.JSX.Element
+{
+    return (
+        <div className={`account-page__panel ${className}`.trim()}>
+            <div className="account-page__panel-header">
+                <span className="account-page__panel-icon" aria-hidden="true">{icon}</span>
+                <h3>{title}</h3>
+            </div>
+            {children}
+        </div>
+    );
 }
 
 /** Shared form for ordinary account and mandatory first-login password changes. */
@@ -217,13 +239,22 @@ export function PasswordChangeForm({ firstLogin = false, onSuccess, onCancel }: 
         }
     };
 
+    const fields = (
+        <div className="account-page__password-fields">
+            <PasswordInputs values={{ current, next, confirmation }} errors={{ current: currentError, next: nextError, confirmation: confirmationError }} onFieldChange={onFieldChange} onBlur={markTouched} />
+        </div>
+    );
+    const requirements = <PasswordRequirements password={next} confirmation={confirmation} showHeading={firstLogin} />;
+    const actions = <PasswordActions firstLogin={firstLogin} pending={mutation.isPending} onCancel={onCancel} />;
+
     return (
-        <form className={firstLogin ? "account-page__password-form account-page__password-form--first" : "account-page__password-form"} noValidate onSubmit={submit}>
-            <div className="account-page__password-fields">
-                <PasswordInputs values={{ current, next, confirmation }} errors={{ current: currentError, next: nextError, confirmation: confirmationError }} onFieldChange={onFieldChange} onBlur={markTouched} />
-            </div>
-            <PasswordRequirements password={next} confirmation={confirmation} />
-            <PasswordActions firstLogin={firstLogin} pending={mutation.isPending} onCancel={onCancel} />
+        <form className={`account-page__password-form account-page__password-form--${firstLogin ? "first" : "boxed"}`} noValidate onSubmit={submit}>
+            {firstLogin
+                ? <>{fields}{requirements}{actions}</>
+                : <>
+                    <PasswordPanel title="Set New Password" icon={<LockIcon />} className="account-page__panel--chosen">{fields}{actions}</PasswordPanel>
+                    <PasswordPanel title="Password Requirements" icon={<RequirementsIcon />}>{requirements}</PasswordPanel>
+                </>}
         </form>
     );
 }
